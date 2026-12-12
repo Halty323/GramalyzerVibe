@@ -187,7 +187,7 @@ test('for a channel of pictures, the AI looks at them first and drafts a caption
   expect(parts.filter(p => p.type === 'image_url').map(p => p.image_url!.url.slice(0, 23))).toEqual(Array(4).fill('data:image/jpeg;base64,'));
   expect(draft.model).toBe('text-model');
   expect(draft.messages[0].content).toContain('- cats in cardboard boxes');
-  expect(draft.messages[0].content).toContain('[1] photo, 900 reactions\n(no caption)');
+  expect(draft.messages[0].content).toContain('[1] photo, 1000 views, 900 reactions\n(no caption)');
   expect(asked).toHaveLength(2);
 });
 test('albums show every picture in Telegram’s layout, and pictures open full size', async ({page}) => {

@@ -87,7 +87,10 @@ function examples(feed: FeedPost[]): FeedPost[] {
     if (out.some(q => q.id === p.id || (o && opening(q) === o)) || (out.length >= 3 && cost > budget)) return;
     out.push(p); budget -= cost;
   };
-  for (const p of [...own].sort((a, b) => b.reactions - a.reactions)) {if (out.length >= EXAMPLES / 2) break; add(p);}
+  // Most-viewed first when views are known (what readers actually saw), otherwise most reactions.
+  const byViews = own.filter(p => p.views !== null).length >= own.length / 2;
+  const order = (a: FeedPost, b: FeedPost) => (byViews ? (b.views ?? 0) - (a.views ?? 0) : 0) || b.reactions - a.reactions;
+  for (const p of [...own].sort(order)) {if (out.length >= EXAMPLES / 2) break; add(p);}
   for (const p of own) {if (out.length >= EXAMPLES) break; add(p);}
   return out;
 }
@@ -112,7 +115,8 @@ function contentMix(feed: FeedPost[]): string | null {
 /** One post as an example: what it is, how it did, and its text. */
 function example(p: FeedPost, n: number): string[] {
   const text = p.text.trim();
-  return [`[${n}] ${kindName(p.kind)}, ${p.reactions} reactions`, text ? clip(text, EXAMPLE_CHARS) : '(no caption)', ''];
+  const views = p.views !== null ? `${p.views} views, ` : '';
+  return [`[${n}] ${kindName(p.kind)}, ${views}${p.reactions} reactions`, text ? clip(text, EXAMPLE_CHARS) : '(no caption)', ''];
 }
 
 /** Habits the posts share, in numbers: length, emoji, hashtags, links. */
@@ -139,9 +143,11 @@ export function describe(ctx: Context): string {
     lines.push(`Channel: ${c.name} ${c.handle}`);
     if (c.description.trim()) lines.push(`About: ${c.description.trim()}`);
     lines.push(`Subscribers: ${c.subscribers}`);
+    const v = ctx.insights?.views;
+    if (v && v.avgViews !== null) lines.push(`Views (last 30 days, ${v.counted} posts): ${v.avgViews} per post a day after posting${v.err !== null ? `, reach ${v.err}% of subscribers` : ''}${v.er !== null ? `, ${v.er} reactions per 100 views` : ''}`);
     const mine = ctx.posts.filter(p => p.channelId === c.id).sort((a, b) => b.scheduledAt.localeCompare(a.scheduledAt));
     if (shown.length) {
-      lines.push('', 'Posts from this channel, to learn its subject, voice and formatting (the most engaging first, then the newest):');
+      lines.push('', 'Posts from this channel, to learn its subject, voice and formatting (the most viewed or engaging first, then the newest):');
       shown.forEach((p, i) => lines.push(...example(p, i + 1)));
     } else {
       // Nothing from Telegram yet: the posts written in the workspace are the next best thing.
@@ -173,7 +179,7 @@ export function describe(ctx: Context): string {
     if (i.content.keywords.length) lines.push(`- Keywords: ${groups(i.content.keywords)}`);
     lines.push(`- Posts per week: ${i.cadence.postsPerWeek.toFixed(1)}; average reactions ${i.avgReactions.toFixed(1)}, comments ${i.avgComments.toFixed(1)}`);
     if (!shown.length) {
-      const top = i.topPosts.slice(0, 4).filter(p => p.preview).map(p => `"${p.preview}" (${p.reactions} reactions, ${p.comments} comments)`);
+      const top = i.topPosts.slice(0, 4).filter(p => p.preview).map(p => `"${p.preview}" (${p.views !== null ? `${p.views} views, ` : ''}${p.reactions} reactions, ${p.comments} comments)`);
       if (top.length) lines.push(`- Strongest posts: ${top.join('; ')}`);
     }
   }

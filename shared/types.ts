@@ -8,7 +8,8 @@ export type Channel = {
 export type Post = {
   id: string; channelId: string; title: string; body: string;
   status: 'published' | 'scheduled' | 'draft'; scheduledAt: string;
-  views: number; reactions: number; shares: number; category: string;
+  /** null while unknown: not out yet, or a private channel without the views reader. shares = forwards (views reader only). */
+  views: number | null; reactions: number; shares: number | null; category: string;
   deliveryState?: 'pending' | 'sending' | 'sent' | 'failed' | 'uncertain';
   telegramMessageId?: number | null; deliveryError?: string | null;
   /** Up to 10 uploaded files (2+ go out as an album), link buttons (not on albums), sent without sound, pinned once sent. */
@@ -22,7 +23,14 @@ export type LinkButton = {text: string; url: string};
 /** The server's "bring every channel up to date" pass (/api/refresh), run when the server, the website or Studio opens or closes. */
 export type RefreshRun = { reason: string; startedAt: string; finishedAt: string | null; channels: number; refreshed: number; failed: number; left: number };
 export type RefreshStatus = { running: boolean; current: RefreshRun | null; last: RefreshRun | null };
-export type Workspace = { channels: Channel[]; posts: Post[]; demo: boolean; botEnabled: boolean; history: {channelId: string; date: string; subscribers: number}[] };
+/**
+ * A channel's views over the last 30 days. source: telegram = exact, read by the bot over Telegram's full API (any channel
+ * it is in, private too); preview = the public t.me page; demo; none = a private channel without the views reader (numbers
+ * null). avgViews per post a day after posting, err = reach (avgViews per 100 subscribers), er = reactions per 100 views,
+ * total = all views of those posts, counted of posts had views.
+ */
+export type ChannelViews = {source: 'telegram' | 'preview' | 'demo' | 'none'; avgViews: number | null; err: number | null; er: number | null; total: number | null; counted: number; posts: number};
+export type Workspace = { channels: Channel[]; posts: Post[]; demo: boolean; botEnabled: boolean; history: {channelId: string; date: string; subscribers: number}[]; views?: Record<string, ChannelViews> };
 
 /**
  * GET /api/channels/:id/insights – what the bot's analysis says about one channel. "lift" multiplies what was usual
@@ -55,8 +63,11 @@ export type ChannelInsights = {
   /** kinds: TEXT/PHOTO/VIDEO/…; lengths: NONE/SHORT/MEDIUM/LONG/XLONG; links: LINK/NOLINK; topics: hashtags; frequency: days with "1"/"2"/"3+" posts, the day's total against a one-post day. */
   content: {kinds: InsightGroup[]; lengths: InsightGroup[]; links: InsightGroup[]; topics: InsightGroup[]; keywords: InsightGroup[]; frequency: InsightGroup[]};
   cadence: {postsPerWeek: number; mostPostedDay: Weekday | null; bestDay: Weekday | null; longestGapDays: number; lastPost: string | null};
-  topPosts: {messageId: number; postedAt: string; kind: string; preview: string; reactions: number; comments: number; score: number; url: string | null}[];
+  /** views: a day after posting, when known. */
+  topPosts: {messageId: number; postedAt: string; kind: string; preview: string; reactions: number; comments: number; views: number | null; score: number; url: string | null}[];
   audience: {current: number | null; change: number | null; days: number; series: number[]};
+  /** Views over the last 30 days; null when the bot isn't in the channel. */
+  views: ChannelViews | null;
 };
 
 /** One message in the channel viewer. views is null when the source can't see them (the Bot API never reports views). */
@@ -107,7 +118,8 @@ export type TrackingError = 'invalid_username' | 'private_link' | 'not_found' | 
 /** GET /api/channels/:id/growth – who joined and left an own channel, after which post, and through which promo link. */
 export type GrowthDay = {date: string; joined: number; left: number};
 /** What happened while a post was the newest (up to 24 h, hours long); joins through promo links aren't counted here. */
-export type PostEffect = {messageId: number; postedAt: string; kind: string; preview: string; joined: number; left: number; hours: number; url: string | null};
+/** views: the post's views when known; joinsPer1k: joins per 1,000 of them (how well it turns readers into subscribers). */
+export type PostEffect = {messageId: number; postedAt: string; kind: string; preview: string; joined: number; left: number; hours: number; url: string | null; views: number | null; joinsPer1k: number | null};
 /**
  * An invite link made for one promo, over its whole life. stayed: joined through it and haven't left. kept7/kept30:
  * the share still there 7 and 30 days after joining, of those who joined that long ago (null until anyone has).
@@ -137,14 +149,15 @@ export type SwapView = {
   createdAt: string; respondedAt: string | null; mine: PromoLinkStat | null; theirs: PromoLinkStat | null;
 };
 export type CrossPromo = {connected: boolean; profile: SwapProfile | null; topics: string[]; languages: string[]; matches: SwapMatch[]; swaps: SwapView[]};
-/** GET /api/channels/:id/views – how fast an own channel's posts gather views (public channels only: views come from the web preview). */
+/** GET /api/channels/:id/views – how fast an own channel's posts gather views (public channels from their page; any channel once the views reader is set up). */
 export type ViewPace = {h1: number | null; h6: number | null; h24: number | null};
 /** status: early (under an hour old), lag, fast, normal, or unknown (no reading yet). ratio: views at the latest mark over the usual. */
 export type PostSpeed = {
   messageId: number; postedAt: string; kind: string; preview: string; url: string | null; views: number | null;
   h1: number | null; h6: number | null; h24: number | null; status: 'early' | 'lag' | 'fast' | 'normal' | 'unknown'; ratio: number | null;
 };
-export type ViewSpeed = {connected: boolean; available: boolean; usual: ViewPace; posts: PostSpeed[]};
+/** source: where the latest views came from (null before the first reading); reader: the server's views reader is set up and signed in. */
+export type ViewSpeed = {connected: boolean; available: boolean; source: 'telegram' | 'preview' | 'demo' | 'none' | null; reader: boolean; usual: ViewPace; posts: PostSpeed[]};
 /** Where watched channels win and an own channel doesn't. Lifts are against each channel's neighbouring posts (1.0 = typical), views a day after posting, sponsored posts left out. */
 export type GapDimension = 'FORMAT' | 'HOURS' | 'LENGTH' | 'TOPIC';
 export type CompetitorGap = {
