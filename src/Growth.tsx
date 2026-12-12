@@ -91,10 +91,10 @@ function DailyChart({data}: {data: ChannelGrowth}) {
 
 function Effects({title, empty, posts}: {title: string; empty: string; posts: PostEffect[]}) {
   const i18n = useI18n();
-  const {t} = i18n;
+  const {t, tn} = i18n;
   return <div className="growth-effects"><h3>{title}</h3>
     {posts.length === 0 ? <p className="ins-muted">{empty}</p> : <ul className="ins-posts">{posts.slice(0, 4).map(p => <li key={p.messageId}>
-      <span><strong dir="auto">{p.preview || kindName(p.kind, t)}</strong><small>{i18n.date(p.postedAt, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})} · {t('growth.in_hours', {h: i18n.num(p.hours, 1)})}</small></span>
+      <span><strong dir="auto">{p.preview || kindName(p.kind, t)}</strong><small>{i18n.date(p.postedAt, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})} · {t('growth.in_hours', {h: i18n.num(p.hours, 1)})}{p.views != null && <> · {tn('view.views', p.views)}</>}{p.joinsPer1k != null && <> · {t('growth.per_1k', {n: i18n.num(p.joinsPer1k, 1)})}</>}</small></span>
       <span className="growth-effect"><span className="up">+{i18n.num(p.joined)}</span><span className="down">−{i18n.num(p.left)}</span></span>
       {p.url && <a className="icon-button" href={p.url} target="_blank" rel="noreferrer" aria-label={t('ins.open_tg')}><ExternalLink size={15}/></a>}
     </li>)}</ul>}

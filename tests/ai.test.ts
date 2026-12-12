@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Channel, DraftFactor, FeedPost, SearchCheck, TrackedSummary } from '../shared/types.js';
+import type { Channel, ChannelInsights, DraftFactor, FeedPost, SearchCheck, TrackedSummary } from '../shared/types.js';
 import { AiError, parsePlan, readEvents } from '../src/ai/client.js';
 import { picturesOf } from '../src/ai/look.js';
 import { assistant, clip, compare, describe, fixable, fixDraft, hashtags, plan, rewrite, searchFix, splitPicture, splitTitle, type Context } from '../src/ai/prompts.js';
@@ -78,8 +78,8 @@ const memes = [picture('m1', '', 900), picture('m2', 'когда пятница'
 
 test('picture posts reach the prompt: format, caption or its absence, and the channel’s mix', () => {
   const text = describe(context({feed: memes}));
-  assert.match(text, /\[1\] photo, 900 reactions\n\(no caption\)/);
-  assert.match(text, /photo, 700 reactions\nкогда пятница/);
+  assert.match(text, /\[1\] photo, 100 views, 900 reactions\n\(no caption\)/);
+  assert.match(text, /photo, 100 views, 700 reactions\nкогда пятница/);
   assert.match(text, /Formats of the last 6 posts: photo 50%, album 17%, text 17%, video 17%\./);
   assert.match(text, /Of the picture posts, 60% have no caption; captions are typically about 13 characters\./);
 });
@@ -131,4 +131,13 @@ test('advice stays within what the data shows: no hashtag fixes, reach named as 
   assert.match(system.content, /Whether search reads the description is not known/);
   assert.match(user.content, /convincing: description_present/);
   assert.match(rewrite(ctx, 'hashtags', {title: '', body: 'x', brief: '', tone: '', target: ''})[1].content, /don't bring new readers/);
+});
+
+test('views reach the prompt: the channel’s numbers, and the most-viewed posts as examples', () => {
+  const views = {source: 'telegram' as const, avgViews: 840, err: 42, er: 1.5, total: 25200, counted: 30, posts: 30};
+  const insights = {status: 'learning', views, topPosts: []} as unknown as ChannelInsights;
+  const seen = (id: string, text: string, v: number, reactions: number): FeedPost => ({...post(id, text, reactions), views: v});
+  const text = describe(context({insights, feed: [seen('a', 'Quiet one', 50, 90), seen('b', 'Everyone read this', 5000, 10)]}));
+  assert.match(text, /Views \(last 30 days, 30 posts\): 840 per post a day after posting, reach 42% of subscribers, 1\.5 reactions per 100 views/);
+  assert.match(text, /\[1\] text, 5000 views, 10 reactions\nEveryone read this/);
 });
