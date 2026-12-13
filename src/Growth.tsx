@@ -170,10 +170,10 @@ function PromoLinks({channel, links, onChange}: {channel: Channel; links: PromoL
       <thead><tr><th scope="col">{t('growth.promo_name')}</th><th scope="col">{t('growth.joined')}</th><th scope="col">{t('growth.stayed')}</th><th scope="col">{t('growth.left')}</th><th scope="col" title={t('growth.kept_hint')}>{t('growth.kept7')}</th><th scope="col" title={t('growth.kept_hint')}>{t('growth.kept30')}</th><th scope="col">{t('growth.per_subscriber')}</th><th/></tr></thead>
       <tbody>{links.map(l => <tr key={l.id} className={l.revoked ? 'revoked' : ''}>
         <th scope="row"><strong dir="auto">{l.name}</strong><span className="promo-url">{l.revoked ? <em>{t('growth.revoked')}</em> : <><bdi>{l.url.replace(/^https:\/\//, '')}</bdi><button className="icon-button" onClick={() => copy(l)} aria-label={t('growth.copy')} title={t('growth.copy')}>{copied === l.id ? <Check size={14}/> : <Copy size={14}/>}</button></>}</span></th>
-        <td>{i18n.num(l.joined)}</td><td>{i18n.num(l.stayed)}</td><td>{i18n.num(l.left)}</td>
-        <td className={l.kept7 !== null && l.kept7 < 0.6 ? 'down' : ''}>{pct(l.kept7 ?? null, i18n)}</td><td className={l.kept30 !== null && l.kept30 < 0.5 ? 'down' : ''}>{pct(l.kept30 ?? null, i18n)}</td>
-        <td>{l.costPerSubscriber !== null ? <><strong>{money(l.costPerSubscriber, l.currency, i18n)}</strong><small>{t('growth.of_cost', {cost: money(l.cost!, l.currency, i18n)})}</small></> : l.cost ? '—' : <small>{t('growth.free')}</small>}</td>
-        <td>{!l.revoked && <button className="icon-button" onClick={() => revoke(l)} aria-label={t('growth.revoke', {name: l.name})} title={t('growth.revoke', {name: l.name})}><Trash2 size={14}/></button>}</td>
+        <td data-label={t('growth.joined')}>{i18n.num(l.joined)}</td><td data-label={t('growth.stayed')}>{i18n.num(l.stayed)}</td><td data-label={t('growth.left')}>{i18n.num(l.left)}</td>
+        <td className={l.kept7 !== null && l.kept7 < 0.6 ? 'down' : ''} data-label={t('growth.kept7')}>{pct(l.kept7 ?? null, i18n)}</td><td className={l.kept30 !== null && l.kept30 < 0.5 ? 'down' : ''} data-label={t('growth.kept30')}>{pct(l.kept30 ?? null, i18n)}</td>
+        <td data-label={t('growth.per_subscriber')}>{l.costPerSubscriber !== null ? <><strong>{money(l.costPerSubscriber, l.currency, i18n)}</strong><small>{t('growth.of_cost', {cost: money(l.cost!, l.currency, i18n)})}</small></> : l.cost ? '—' : <small>{t('growth.free')}</small>}</td>
+        <td className="promo-more">{!l.revoked && <button className="icon-button" onClick={() => revoke(l)} aria-label={t('growth.revoke', {name: l.name})} title={t('growth.revoke', {name: l.name})}><Trash2 size={14}/></button>}</td>
       </tr>)}</tbody>
     </table></div>}
   </section>;

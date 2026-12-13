@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { matchSystemBars } from './platform';
 
 export type Theme = 'light' | 'dark';
 const STORAGE = 'gramalyzer.theme';
@@ -12,6 +13,7 @@ function saved(): Theme | null {
 function apply(theme: Theme) {
   document.documentElement.dataset.theme = theme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0f0d13' : '#7653e8');
+  matchSystemBars(theme);
 }
 
 /** Light or dark: the visitor's choice once they make one, the system's until then. index.html applies it before the first paint. */
