@@ -58,17 +58,17 @@ export function Watchlist({tracked, focus, onTrack, onUntrack, onRefresh, onOpen
       {tracked === null ? <div className="ins-empty"><LoaderCircle className="spin"/></div> : !rows.length ? <div className="empty-state"><Telescope size={28}/><h3>{t('watch.empty_title')}</h3><p>{t('watch.empty_text')}</p></div> :
       <div className="table-scroll"><table className="watch-table"><thead><tr>
         {COLUMNS.map(([col, label]) => <th key={col} aria-sort={sort.col === col ? (sort.desc ? 'descending' : 'ascending') : undefined}><button onClick={() => setSort(s => ({col, desc: s.col === col ? !s.desc : col !== 'title'}))}>{t(label)}{sort.col === col && (sort.desc ? <ArrowDown size={11}/> : <ArrowUp size={11}/>)}</button></th>)}
-        <th>{t('watch.col.trend')}</th><th aria-label={t('table.actions')}/>
+        <th className="watch-trend">{t('watch.col.trend')}</th><th className="watch-more" aria-label={t('table.actions')}/>
       </tr></thead><tbody>{rows.map((s, i) => <tr key={s.username} style={{'--i': Math.min(i, 12)} as CSSProperties}>
-        <td><button className="watch-who" onClick={() => onOpen(s.username)} aria-label={t('watch.open', {name: s.title})}><ChannelAvatar title={s.title} seed={s.username} photoUrl={s.photoUrl} size={36}/><span><strong>{s.title}{s.verified && <BadgeCheck size={13} className="tg-verified"/>}</strong><small><bdi>@{s.username}</bdi>{s.demo && <span className="subtle-badge">{t('app.sample')}</span>}{s.error && <TriangleAlert size={12} className="watch-warn" aria-label={t(`err.${s.error}`)}><title>{t(`err.${s.error}`)}</title></TriangleAlert>}</small></span></button></td>
-        <td className="num">{s.subscribers !== null ? num(s.subscribers) : '—'}</td>
-        <td className={`num ${s.change7 === null ? '' : s.change7 >= 0 ? 'up' : 'down'}`}>{s.change7 !== null ? signed(s.change7) : '—'}</td>
-        <td className="num">{s.avgViews !== null ? compact(s.avgViews) : '—'}</td>
-        <td className="num">{s.err !== null ? `${num(s.err, 1)}%` : '—'}</td>
-        <td className="num">{s.postsPerDay !== null ? num(s.postsPerDay, 1) : '—'}</td>
-        <td>{s.lastPost ? ago(s.lastPost) : t('watch.never')}</td>
-        <td><Sparkline values={s.series}/></td>
-        <td><span className="watch-actions">{removing === s.username ? <span className="delete-confirm"><span>{t('watch.remove_q')}</span><button onClick={async () => {if (await onUntrack(s.username)) setRemoving(null);}}>{t('app.yes')}</button><button onClick={() => setRemoving(null)}>{t('app.cancel')}</button></span> : <>
+        <td className="watch-name"><button className="watch-who" onClick={() => onOpen(s.username)} aria-label={t('watch.open', {name: s.title})}><ChannelAvatar title={s.title} seed={s.username} photoUrl={s.photoUrl} size={36}/><span><strong>{s.title}{s.verified && <BadgeCheck size={13} className="tg-verified"/>}</strong><small><bdi>@{s.username}</bdi>{s.demo && <span className="subtle-badge">{t('app.sample')}</span>}{s.error && <TriangleAlert size={12} className="watch-warn" aria-label={t(`err.${s.error}`)}><title>{t(`err.${s.error}`)}</title></TriangleAlert>}</small></span></button></td>
+        <td className="num" data-label={t('watch.col.subscribers')}>{s.subscribers !== null ? num(s.subscribers) : '—'}</td>
+        <td className={`num ${s.change7 === null ? '' : s.change7 >= 0 ? 'up' : 'down'}`} data-label={t('watch.col.change')}>{s.change7 !== null ? signed(s.change7) : '—'}</td>
+        <td className="num" data-label={t('watch.col.views')}>{s.avgViews !== null ? compact(s.avgViews) : '—'}</td>
+        <td className="num" data-label={t('watch.col.err')}>{s.err !== null ? `${num(s.err, 1)}%` : '—'}</td>
+        <td className="num" data-label={t('watch.col.per_day')}>{s.postsPerDay !== null ? num(s.postsPerDay, 1) : '—'}</td>
+        <td className="watch-last" data-label={t('watch.col.last')}>{s.lastPost ? ago(s.lastPost) : t('watch.never')}</td>
+        <td className="watch-trend"><Sparkline values={s.series}/></td>
+        <td className="watch-more"><span className="watch-actions">{removing === s.username ? <span className="delete-confirm"><span>{t('watch.remove_q')}</span><button onClick={async () => {if (await onUntrack(s.username)) setRemoving(null);}}>{t('app.yes')}</button><button onClick={() => setRemoving(null)}>{t('app.cancel')}</button></span> : <>
           <button className="icon-button" aria-label={t('watch.open', {name: s.title})} title={t('watch.open', {name: s.title})} onClick={() => onOpen(s.username)}><Eye size={16}/></button>
           <button className="icon-button" aria-label={t('watch.refresh', {name: s.title})} title={t('watch.refresh', {name: s.title})} disabled={refreshing === s.username} onClick={async () => {setRefreshing(s.username); try {await onRefresh(s.username);} finally {setRefreshing(null);}}}><RefreshCw size={16} className={refreshing === s.username ? 'spin' : ''}/></button>
           <button className="icon-button" aria-label={t('watch.remove', {name: s.title})} title={t('watch.remove', {name: s.title})} onClick={() => setRemoving(s.username)}><Trash2 size={16}/></button></>}</span></td>

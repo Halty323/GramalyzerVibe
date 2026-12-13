@@ -16,7 +16,16 @@ export type Post = {
   media?: MediaRef[]; buttons?: LinkButton[]; silent?: boolean; pin?: boolean;
   /** An evergreen repost: the channel's own earlier message ids (an album's parts), copied as they were. */
   repostOf?: number[];
+  /** Comments under the post in Telegram; null when unknown or the channel has no discussion group (older servers send none). */
+  comments?: number | null;
+  /** What a post list shows next to the post; null for a post without pictures or videos (older servers send none). */
+  picture?: PostPicture | null;
 };
+/**
+ * A post's picture for lists: url is /api/posts/:id/picture for a post in Telegram or /api/media/:id for an uploaded
+ * photo (null for an uploaded video not sent yet); video when the first item is a video or GIF; count = album items.
+ */
+export type PostPicture = {url: string | null; video: boolean; count: number};
 /** POST /api/media – an uploaded picture, video or GIF; GET /api/media/:id serves it. */
 export type MediaRef = {id: string; kind: 'photo' | 'video' | 'animation'; name: string};
 export type LinkButton = {text: string; url: string};
