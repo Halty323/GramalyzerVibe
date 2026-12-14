@@ -34,7 +34,7 @@
 .ins-posts strong{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ins-heat-scroll{overflow-x:auto;padding:0 24px}
 .ins-heatmap{border-collapse:separate;border-spacing:3px;width:100%;min-width:560px}
-.ins-heatmap th,.ins-heatmap td{border:0;padding:0}.ins-heatmap th{font-size:8px;font-weight:500;color:light-dark(#a29aaa,#88808f);text-align:start;padding:0 4px 0 0}
+.ins-heatmap th,.ins-heatmap td{border:0;padding:0}.ins-heatmap th{font-size:8px;font-weight:500;color:light-dark(#a29aaa,#88808f);text-align:start;padding:0;padding-inline-end:4px}
 .ins-heatmap td{background:var(--purple);border-radius:3px;height:20px;min-width:16px}
 .ins-content{padding-bottom:12px}
 .ins-group{padding:4px 24px 10px}.ins-group h3{font-size:10px;font-weight:600;color:light-dark(#6f6a7b,#ada8bb);margin:8px 0 6px}
@@ -726,3 +726,20 @@ a.tg-info-row:hover{background:var(--surface-3)}a.tg-info-row[aria-disabled=true
 .post-table .post-card-stats{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:9px}.post-table .post-card-stats .table-metric{font-size:11px;gap:5px;color:light-dark(#7d6f8c,#a99bb8)}.post-table .post-card-stats .pill{font-size:9px}}
 
 @media(max-width:380px){.post-table tr{padding-inline-start:14px}.post-table .post-thumb{width:58px;height:58px;border-radius:11px}.post-table .post-title-button{gap:11px}.post-table .post-card-stats{column-gap:11px}.post-table .post-card-stats .table-metric{font-size:10.5px}}
+
+/* Longer translations (ru, uk, es, pt, id, vi, fa, ar...) must wrap inside their box, never spill out of it. */
+.nav-item>span:not(.nav-count):not(.active-indicator){min-width:0;overflow-wrap:break-word;hyphens:auto}.nav-count{flex-shrink:0}
+@media(max-width:1250px){.nav-item{gap:10px;padding-inline:10px}}
+.stat-foot{flex-wrap:wrap;white-space:normal}.stat-foot .positive{white-space:nowrap}
+.channel-card-actions,.settings-save{flex-wrap:wrap}
+.growth-effect{flex-shrink:0}
+.ins-heatmap tbody th{white-space:nowrap}
+.watch-who small{flex-wrap:wrap;overflow-wrap:anywhere}
+@media(max-width:760px){.ins-heat-scroll{overflow-x:visible}.ins-heatmap{min-width:0;border-spacing:2px}.ins-heatmap td{min-width:0;height:16px}.ins-heatmap thead th{font-size:7px}.gap-row.edge{grid-template-columns:minmax(0,1fr)}.gap-row.edge>:not(.gap-what){justify-self:start}}
+@media(max-width:560px){.growth-formats li{grid-template-columns:minmax(0,1fr) auto;column-gap:10px}.growth-formats li>:nth-child(3){grid-column:2;justify-self:end}}
+@media(max-width:480px){.growth-stats.speed-usual{grid-template-columns:minmax(0,1fr)}.growth-stats.speed-usual>div{flex-direction:row;justify-content:space-between;align-items:baseline;gap:10px}.growth-stats strong{font-size:17px}.watch-table tbody tr{column-gap:8px}}
+/* Day names are as long as the language needs (vi "Th 2", fa "چهارشنبه"): the day column fits them, hour labels never widen a column. */
+.ins-heatmap thead th:not(:first-child){position:relative;height:12px}.ins-heatmap thead th>span{position:absolute;inset-inline-start:0;bottom:2px}
+@media(max-width:760px){.ins-heatmap{table-layout:auto}.ins-heatmap thead th:first-child{width:1%}}
+/* Phone watchlist: the three action buttons are wider than a third of a 320px card, so they sit beside the trend line instead of on top of the channel's name. */
+@media(max-width:480px){.watch-table .watch-name{grid-column:1/-1}.watch-table .watch-trend{grid-column:1/3;grid-row:4}.watch-table .watch-more{grid-column:3;grid-row:4;align-self:end;justify-self:end}}

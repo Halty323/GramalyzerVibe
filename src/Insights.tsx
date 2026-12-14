@@ -74,7 +74,7 @@ export function InsightsPage({channel, showingFirst, fetchInsights, onPlan, onGa
     <CrossPromoSection channel={channel}/>
     <section className="panel ins-heat">
       <div className="panel-heading"><div><h2>{t('ins.heatmap')} <span className="subtle-badge">{tn('ins.posts', data.counts.eligible)}</span></h2><p>{t('ins.heatmap_text')}</p></div></div>
-      <div className="ins-heat-scroll"><table className="ins-heatmap" aria-label={t('ins.heatmap_aria')}><thead><tr><th/>{Array.from({length: 24}, (_, h) => <th key={h} scope="col">{h % 3 === 0 ? String(h).padStart(2, '0') : ''}</th>)}</tr></thead><tbody>{DAYS.map((d, di) => <tr key={d} style={{'--row': di} as CSSProperties}><th scope="row">{dayShort(d)}</th>{data.heatmap.lift[di].map((v, h) => <td key={h} title={`${dayName(d)} ${hourRange(h)}: ${lift(v, i18n)} · ${tn('ins.posts', data.heatmap.posts[di][h])}`} style={{opacity: 0.12 + 0.88 * Math.max(0, Math.min(1, (v - 0.5) / (maxCell - 0.5)))}}/>)}</tr>)}</tbody></table></div>
+      <div className="ins-heat-scroll"><table className="ins-heatmap" aria-label={t('ins.heatmap_aria')}><thead><tr><th/>{Array.from({length: 24}, (_, h) => <th key={h} scope="col">{h % 3 === 0 && <span>{String(h).padStart(2, '0')}</span>}</th>)}</tr></thead><tbody>{DAYS.map((d, di) => <tr key={d} style={{'--row': di} as CSSProperties}><th scope="row" dir="auto">{dayShort(d)}</th>{data.heatmap.lift[di].map((v, h) => <td key={h} title={`${dayName(d)} ${hourRange(h)}: ${lift(v, i18n)} · ${tn('ins.posts', data.heatmap.posts[di][h])}`} style={{opacity: 0.12 + 0.88 * Math.max(0, Math.min(1, (v - 0.5) / (maxCell - 0.5)))}}/>)}</tr>)}</tbody></table></div>
     </section>
     <div className="ins-grid">
       <section className="panel ins-content">
