@@ -743,3 +743,6 @@ a.tg-info-row:hover{background:var(--surface-3)}a.tg-info-row[aria-disabled=true
 @media(max-width:760px){.ins-heatmap{table-layout:auto}.ins-heatmap thead th:first-child{width:1%}}
 /* Phone watchlist: the three action buttons are wider than a third of a 320px card, so they sit beside the trend line instead of on top of the channel's name. */
 @media(max-width:480px){.watch-table .watch-name{grid-column:1/-1}.watch-table .watch-trend{grid-column:1/3;grid-row:4}.watch-table .watch-more{grid-column:3;grid-row:4;align-self:end;justify-self:end}}
+/* The post dialog's "Save as" / time pair: a date-time field's own minimum width pushed the column 10px past a 320px dialog. */
+.form-row{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.form-row>label{min-width:0}
+@media(max-width:760px){.form-row{grid-template-columns:minmax(0,1fr)}}
