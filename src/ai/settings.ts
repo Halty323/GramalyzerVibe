@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { provider } from './providers';
+import { RETIRED_VISION, provider } from './providers';
 
 /**
  * The AI setup, kept on this device only (the app's private storage, or this browser's): which provider, the key,
@@ -15,7 +15,8 @@ function read(): AiSettings {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE) ?? '{}') as Partial<AiSettings>;
     // Saved before there was a model for pictures: take the one the saved provider offers.
-    return {...DEFAULTS, visionModel: provider(saved.provider ?? DEFAULTS.provider).vision, ...saved};
+    const out = {...DEFAULTS, visionModel: provider(saved.provider ?? DEFAULTS.provider).vision, ...saved};
+    return {...out, visionModel: RETIRED_VISION[out.visionModel.trim()] ?? out.visionModel};
   } catch {return DEFAULTS;}
 }
 let current = typeof localStorage === 'undefined' ? DEFAULTS : read();

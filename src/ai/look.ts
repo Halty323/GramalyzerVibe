@@ -2,6 +2,7 @@ import type { Channel, FeedPost } from '../../shared/types';
 import { httpFetch } from '../platform';
 import { AiError, complete, type VisionMessage } from './client';
 import { isPicture } from './prompts';
+import { tidy } from './tidy';
 import type { AiSettings } from './settings';
 
 /**
@@ -82,7 +83,7 @@ export function channelLook(channel: Channel, feed: FeedPost[], s: AiSettings, f
     try {
       const images = await Promise.all(posts.map(p => inline(p.mediaUrl!)));
       const message: VisionMessage = {role: 'user', content: [{type: 'text', text: lookPrompt(channel, posts)}, ...images.map(url => ({type: 'image_url' as const, image_url: {url}}))]};
-      const text = (await complete({...s, model}, [message], 0.3)).trim();
+      const text = tidy(await complete({...s, model}, [message], 0.3));
       remember(channel.id, {key, at: Date.now(), text});
       return {...base, state: 'ready', text};
     } catch (e) {

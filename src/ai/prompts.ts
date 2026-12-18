@@ -26,14 +26,32 @@ export type Rewrite = 'draft' | 'improve' | 'shorten' | 'expand' | 'hook' | 'gra
 const LANGUAGES: Record<string, string> = {ru: 'Russian', uk: 'Ukrainian', hi: 'Hindi', id: 'Indonesian', pt: 'Portuguese (Brazil)', es: 'Spanish', ar: 'Arabic', fa: 'Persian', uz: 'Uzbek (Latin script)', tr: 'Turkish', vi: 'Vietnamese'};
 export const languageName = (code: string) => LANGUAGES[code] ?? 'English';
 
-const ROLE = 'You are the content strategist and copywriter inside Gramalyzer, a tool for running Telegram channels. '
+const ROLE = 'You work inside Gramalyzer, a tool for running Telegram channels. '
   + 'Telegram posts are sent as plain text: never use Markdown (no **bold**, no # headings, no [links](…)); emoji and line breaks are fine. '
-  + "A post's text may be at most 4096 characters. Be concrete and specific; avoid clichés and filler.";
+  + "A post's text may be at most 4096 characters.";
+
+/** Who writes when the answer is a post: the admin, not a marketer. */
+const WRITER = "You write posts for this channel as if you were its admin. What you write is published as it is, next to the admin's own posts, "
+  + 'so readers must not be able to tell it apart from them. Sounding like an AI or a marketer is the worst mistake you can make.';
 
 const FIT = "Everything you write must fit this channel: its subject and audience, as the name, description and posts above show. "
   + 'Do not drift into generic topics (marketing, growth, AI, productivity, motivation) unless the channel is about them. '
-  + "Write posts the way the channel's own posts are written: similar length, structure, emoji and hashtag habits, and voice. "
   + "Reuse the channel's hashtags rather than inventing new ones.";
+
+/**
+ * How a post should read so people would actually publish it. Models default to marketing copy (a hook, hype words,
+ * an emoji per line, a question at the end); the channel's own posts are the cure, so they win over every rule here.
+ */
+export const HUMAN = `How to write like the admin, not like an AI:
+- The channel's own posts above are the template. Match their length, how they open and end, their punctuation, capitalisation, emoji, slang and quirks, even where that breaks a rule of good writing. Where these rules and the posts disagree, the posts win.
+- One point per post, said plainly, the way you'd tell it to someone who already reads the channel. Start with the point or the news itself, not a warm-up, a teaser or a question.
+- Be specific: what happened, names, numbers, places, prices, dates. Short concrete words beat impressive ones.
+- Never invent facts, numbers, quotes, prices, results or events. If the post needs a detail you don't have, put a placeholder in square brackets, like [price], for the admin to fill in.
+- No AI tells. Never write phrases like "In today's fast-paced world", "Let's dive in", "Here's the thing", "game-changer", "unlock", "elevate", "unleash", "delve", "journey", "ever-evolving", "seamless", "it's not just X, it's Y", "Imagine…", "Did you know…?", "Buckle up", "Stay tuned", "Don't miss out", "Drop a comment below", "Let me know in the comments", "What do you think? 👇". In Russian or Ukrainian: "В современном мире", "Давайте разберёмся", "Ни для кого не секрет", "Друзья,", "не просто X, а Y", "Пишите в комментариях", "А вы что думаете?", "Погнали!", "ключ к успеху", "Ставьте реакции". Avoid the same clichés in every other language.
+- No hype, no exclamation marks the channel doesn't use, no motivational wrap-up, no moral at the end, no summary of what you just said, no lists of three adjectives, no rhetorical questions.
+- Emoji only as the channel uses them: never one at the start of every line, never as bullet points, never a row of them. Hashtags only if the channel's posts have them.
+- In English, don't use the long dash (—); use a comma, a full stop or brackets.
+- Stop when the point is made. End with a question or a call to action only if the channel's posts usually do.`;
 
 /** How many of the channel's posts go into a prompt as examples, how much of each, and of all of them together. */
 const EXAMPLES = 10;
@@ -191,52 +209,69 @@ const PICTURES = "Most of this channel's posts are pictures with a short caption
   + 'Gramalyzer sends only the text, so write what goes with a picture: as short as the channel\'s captions, in their voice, '
   + 'about the kind of thing its pictures show. Never turn that into a long text post the channel would not publish.';
 
-function system(ctx: Context, extra: string): ChatMessage {
+function system(ctx: Context, extra: string, writes = false): ChatMessage {
   const c = ctx.channel;
   const hasPosts = ctx.feed.length > 0 || !!c && ctx.posts.some(p => p.channelId === c.id && p.status === 'published');
   const language = ctx.languageFromPosts && hasPosts
     ? "Write in the language the channel's posts are written in, unless asked otherwise."
     : `Write in ${ctx.language} unless asked otherwise.`;
   const fit = c ? (isPictureChannel(ctx) ? `${FIT}\n${PICTURES}` : FIT) : '';
-  return {role: 'system', content: `${ROLE}\n\n${describe(ctx)}\n${fit}\n${language}\n${extra}`};
+  const role = writes ? `${ROLE} ${WRITER}` : ROLE;
+  const human = writes ? `\n\n${HUMAN}` : '';
+  return {role: 'system', content: `${role}\n\n${describe(ctx)}\n${fit}${human}\n${language}\n${extra}`};
 }
 
 export const TONES = ['friendly', 'expert', 'bold', 'playful', 'formal', 'inspiring'] as const;
+
+/** What each tone means in practice, so "inspiring" doesn't come back as slogans. */
+const TONE_GUIDE: Record<string, string> = {
+  friendly: 'friendly: warm and casual, like writing to a regular reader; everyday words, contractions, no forced cheer',
+  expert: 'expert: calm and precise, like a practitioner talking to peers; specifics and reasons instead of adjectives, no jargon for show',
+  bold: 'bold: direct and opinionated; short sentences, takes a clear side, no hedging and no hype words',
+  playful: 'playful: light and witty; one joke or twist that fits the subject, not a string of puns or emoji',
+  formal: 'formal: neutral and polite; full sentences, no slang, no emoji',
+  inspiring: 'inspiring: quietly encouraging through a real example, result or detail, never slogans, pep talk or motivational clichés',
+};
 
 /** Marks the line where a draft for a picture channel says what picture to attach. */
 export const PICTURE_MARK = '🖼';
 
 export function rewrite(ctx: Context, kind: Rewrite, input: {title: string; body: string; brief: string; tone: string; target: string}): ChatMessage[] {
   const only = 'Answer with the post text only: no preface, no quotes around it, no explanation.';
+  const keep = "Keep the author's voice, language, facts and formatting habits; don't add emoji, hashtags, hype or a call to action the post doesn't have.";
   const draft = isPictureChannel(ctx)
     ? `Write a new post for this channel from the brief below: the caption, as short as the channel's captions and in their voice, then on a last line starting with "${PICTURE_MARK} " what picture to attach, in a few words. No preface, no quotes, no explanation.`
-    : `Write a new Telegram post for this channel from the brief below, on the channel's subject and in the style of its posts. Open with a strong first line (it is what shows in the chat list), keep paragraphs short, end with a natural call to action or question. ${only}`;
+    : "Write a new post for this channel from the brief below, the way its admin would: on the channel's subject, about as long as its posts usually are, opening and ending the way they do. "
+      + `The first line shows in the chat list, so make it say something real rather than tease. ${only}`;
   const tasks: Record<Rewrite, string> = {
     draft: `${draft}\n\nBrief: ${input.brief}`,
-    improve: `Edit this post to make it clearer, tighter and more engaging, keeping its meaning, facts and language. ${only}`,
-    shorten: `Cut this post to about half its length without losing the key point. ${only}`,
-    expand: `Expand this post with useful specifics, an example or a short list, staying under 1500 characters. ${only}`,
-    hook: `Rewrite only the opening (first one or two lines) so it makes people stop scrolling, then keep the rest of the post as it is. ${only}`,
+    improve: `Edit this post so it reads like a good post from this channel: cut filler, clichés and anything that sounds like AI or advertising, make vague parts concrete, fix clumsy sentences. Change as little as that needs. ${keep} ${only}`,
+    shorten: `Cut this post to about half its length: keep the key point and the concrete details, drop the rest. ${keep} ${only}`,
+    expand: `Make this post fuller with what a reader would want to know: a concrete detail, an example, a step or a reason. No padding, no repeating the point, stay under 1500 characters, and use [placeholders] for facts you don't have. ${keep} ${only}`,
+    hook: 'Rewrite only the opening (the first line or two) so a subscriber scrolling the chat list wants to read on: lead with the most interesting concrete thing in the post. '
+      + `No clickbait, no teaser question, no "You won't believe". Keep the rest of the post exactly as it is. ${only}`,
     grammar: `Fix spelling, grammar and punctuation only. Do not change wording or style otherwise. ${only}`,
     hashtags: 'Suggest 1 to 3 hashtags that label this post\'s subject, so readers can find similar posts in the channel. Prefer the ones it already uses; Telegram has no hashtag feed, so they don\'t bring new readers. Answer with the hashtags on one line, separated by spaces, nothing else.',
-    headlines: 'Suggest 5 short internal titles (under 70 characters) for this post, one per line, numbered. Nothing else.',
-    translate: `Translate this post into ${input.target}, keeping its tone, emoji and line breaks; adapt idioms naturally. ${only}`,
-    tone: `Rewrite this post in a ${input.tone} tone, keeping its facts and language. ${only}`,
+    headlines: 'Suggest 5 short internal titles (under 70 characters) for this post, one per line, numbered. Plain and descriptive, no clickbait. Nothing else.',
+    translate: `Translate this post into ${input.target} so it reads as if a native speaker wrote it for this channel: keep its tone, emoji and line breaks, use the words people really use, and adapt idioms rather than translating them word for word. ${only}`,
+    tone: `Rewrite this post in this tone: ${TONE_GUIDE[input.tone] ?? input.tone}. Keep its facts, language and point, and still sound like this channel's admin, not an ad. ${only}`,
   };
   const task = tasks[kind];
-  return [system(ctx, ''), {role: 'user', content: kind === 'draft' ? task : `${task}\n\nTitle: ${input.title}\n\nPost:\n${input.body}`}];
+  // Only drafting and rewording write new text; grammar, hashtags and titles don't need the writing rules.
+  const writes = !['grammar', 'hashtags', 'headlines'].includes(kind);
+  return [system(ctx, '', writes), {role: 'user', content: kind === 'draft' ? task : `${task}\n\nTitle: ${input.title}\n\nPost:\n${input.body}`}];
 }
 
 export function plan(ctx: Context, count: number, brief: string): ChatMessage[] {
-  const focus = brief.trim() || "what this channel's audience follows it for. Mix useful posts, a story or behind-the-scenes and a question to the audience, all on the channel's own subject.";
+  const focus = brief.trim() || "what this channel's audience follows it for: the kinds of posts it already publishes, with some variety, all on the channel's own subject.";
   const pictures = isPictureChannel(ctx);
   return [
-    system(ctx, "You plan content calendars. Base ideas on the channel's subject and on what the analytics show working; vary formats; never repeat a recent post."),
+    system(ctx, "You plan the channel's next posts. Base ideas on the channel's subject and on what the analytics show working; vary formats; never repeat a recent post. Every post body follows the writing rules above.", true),
     {role: 'user', content: `Plan the next ${count} posts for this channel. Focus: ${focus}\n`
       + (pictures
         ? "Every post must be on the channel's subject and look like its own posts: a picture and its caption. Write each caption in full, as short as the channel's. Return ONLY a JSON array, no prose, like:\n"
           + '[{"title": "short internal title", "picture": "what the picture should show", "category": "one or two words", "body": "the caption"}]'
-        : "Every post must be on the channel's subject and read like its own posts. Write each post in full, ready to publish. Return ONLY a JSON array, no prose, like:\n"
+        : "Every post must be on the channel's subject and read like its own posts. Write each post in full, ready to publish, with [placeholders] for facts you don't have. Return ONLY a JSON array, no prose, like:\n"
           + '[{"title": "short internal title", "category": "one or two words", "body": "the full post text"}]')},
   ];
 }
@@ -258,7 +293,7 @@ export function assistant(ctx: Context, tracked: TrackedSummary[], history: Chat
   const scheduled = c ? ctx.posts.filter(p => p.channelId === c.id && p.status === 'scheduled').map(p => `- ${when(p.scheduledAt)} ${p.title}`) : [];
   const queue = scheduled.length ? `Queue:\n${scheduled.join('\n')}` : 'Queue: nothing scheduled.';
   const pictures = isPictureChannel(ctx) ? ` This channel posts pictures: when you suggest a post, write its caption and say what picture goes with it on a separate line starting with "${PICTURE_MARK} ".` : '';
-  return [system(ctx, `${watch}${queue}\nYou are a helpful assistant in a chat. When you write a post, put it in full, ready to paste.${pictures}`), ...history.slice(-16)];
+  return [system(ctx, `${watch}${queue}\nYou are a helpful assistant in a chat. Answer plainly and briefly. When you write a post, put it in full, ready to paste, following the writing rules above.${pictures}`, true), ...history.slice(-16)];
 }
 
 export function teardown(ctx: Context, title: string, posts: FeedPost[], stats: TrackedStats | null): ChatMessage[] {
@@ -326,7 +361,7 @@ export function fixDraft(ctx: Context, body: string, factors: DraftFactor[]): Ch
     }
   }).filter(Boolean).join('\n');
   return [
-    system(ctx, 'You edit Telegram drafts so they match what has worked on this channel.'),
+    system(ctx, 'You edit Telegram drafts so they match what has worked on this channel.', true),
     {role: 'user', content: `Change this draft as follows, and nothing else: same language, voice, facts and emoji.\n${steps}\n\nAnswer with the post text only: no preface, no quotes around it, no explanation.\n\nDraft:\n${body}`},
   ];
 }

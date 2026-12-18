@@ -4,6 +4,7 @@ import type { Channel, ChannelInsights, FeedPost, GapReport, Post, SearchCheck, 
 import { AiError, complete, listModels, parsePlan, streamChat, type ChatMessage, type PlannedPost } from './ai/client';
 import { channelContext, grounding } from './ai/context';
 import { channelLook, type Look } from './ai/look';
+import { tidy } from './ai/tidy';
 import * as prompts from './ai/prompts';
 import { PROVIDERS, provider } from './ai/providers';
 import { aiReady, saveAiSettings, useAiSettings, type AiSettings } from './ai/settings';
@@ -31,7 +32,7 @@ export function useAiRun() {
     setOutput(''); setError(''); setRunning(true);
     try {
       const text = await streamChat(settings, await messages(), temperature, piece => {if (!controller.signal.aborted) setOutput(o => o + piece);}, controller.signal);
-      return text;
+      return tidy(text);
     } catch (e) {
       if (!controller.signal.aborted) setError(aiErrorText(e, t));
       return null;
@@ -41,7 +42,7 @@ export function useAiRun() {
   }
   function stop() {abort.current?.abort(); abort.current = null; setRunning(false);}
   function reset() {stop(); setOutput(''); setError('');}
-  return {output, running, error, run, stop, reset, ready: aiReady(settings), settings};
+  return {output: tidy(output), running, error, run, stop, reset, ready: aiReady(settings), settings};
 }
 
 /** Shown in place of an AI tool until a provider is connected. */
