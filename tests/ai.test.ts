@@ -5,6 +5,7 @@ import { AiError, parsePlan, readEvents } from '../src/ai/client.js';
 import { picturesOf } from '../src/ai/look.js';
 import { assistant, clip, compare, describe, fixable, fixDraft, hashtags, plan, rewrite, searchFix, splitPicture, splitTitle, type Context } from '../src/ai/prompts.js';
 import { normalizeServer } from '../src/platform.js';
+import { tidy } from '../src/ai/tidy.js';
 
 const event = (content: string) => `data: ${JSON.stringify({choices: [{delta: {content}}]})}\n`;
 
@@ -140,4 +141,32 @@ test('views reach the prompt: the channel’s numbers, and the most-viewed posts
   const text = describe(context({insights, feed: [seen('a', 'Quiet one', 50, 90), seen('b', 'Everyone read this', 5000, 10)]}));
   assert.match(text, /Views \(last 30 days, 30 posts\): 840 per post a day after posting, reach 42% of subscribers, 1\.5 reactions per 100 views/);
   assert.match(text, /\[1\] text, 5000 views, 10 reactions\nEveryone read this/);
+});
+
+test('writing prompts carry the anti-slop rules; analysis prompts and grammar fixes do not', () => {
+  const ctx = {channel: undefined, insights: null, posts: [], feed: [], voice: '', language: 'English', languageFromPosts: false} as Context;
+  const sys = (m: {content: string}[]) => m[0].content;
+  for (const kind of ['draft', 'improve', 'hook', 'tone', 'expand'] as const) {
+    const s = sys(rewrite(ctx, kind, {title: '', body: 'x', brief: 'y', tone: 'inspiring', target: 'Russian'}));
+    assert.match(s, /Let's dive in/); assert.match(s, /Давайте разберёмся/); assert.match(s, /as if you were its admin/);
+  }
+  assert.doesNotMatch(sys(rewrite(ctx, 'grammar', {title: '', body: 'x', brief: '', tone: '', target: ''})), /dive in/);
+  assert.match(sys(plan(ctx, 3, '')), /writing rules/);
+  assert.match(sys(assistant(ctx, [], [{role: 'user', content: 'hi'}])), /Let's dive in/);
+  assert.doesNotMatch(sys(compare(ctx, [])), /dive in/);
+  // A tone is spelled out, not left to the model's idea of "inspiring".
+  assert.match(rewrite(ctx, 'tone', {title: '', body: 'x', brief: '', tone: 'inspiring', target: ''})[1].content, /never slogans/);
+  // Drafts no longer force a call to action or a question at the end.
+  assert.doesNotMatch(rewrite(ctx, 'draft', {title: '', body: '', brief: 'y', tone: '', target: ''})[1].content, /call to action or question/);
+});
+
+test('answers are tidied: thinking, Markdown, a preface and wrapping quotes come out; placeholders stay', () => {
+  assert.equal(tidy('<think>plan it</think>\nNew **menu** is out: [price]'), 'New menu is out: [price]');
+  assert.equal(tidy('Here is your post:\n"Fresh bread at 7"'), 'Fresh bread at 7');
+  assert.equal(tidy('## Big news\nSee [the list](https://t.me/x/1)'), 'Big news\nSee the list https://t.me/x/1');
+  assert.equal(tidy('<think>still thinking about'), '');
+  assert.equal(tidy('Here are 3 things we fixed:\n- the oven'), 'Here are 3 things we fixed:\n- the oven');
+  assert.equal(tidy('«Цитата» и ещё «одна»'), '«Цитата» и ещё «одна»');
+  assert.equal(tidy('Вот что я понял:\nтекст'), 'Вот что я понял:\nтекст');
+  assert.deepEqual(parsePlan('<think>[draft]</think>[{"title":"a","body":"**Hi** there"}]').map(p => p.body), ['Hi there']);
 });

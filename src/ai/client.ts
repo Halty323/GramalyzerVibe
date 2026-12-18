@@ -1,5 +1,6 @@
 import { httpFetch } from '../platform';
 import type { AiSettings } from './settings';
+import { tidy } from './tidy';
 
 export type ChatMessage = {role: 'system' | 'user' | 'assistant'; content: string};
 /** A message with pictures, for models that can see them (OpenAI's image_url parts; a URL or a data: URL). */
@@ -107,13 +108,14 @@ export async function listModels(s: AiSettings): Promise<string[]> {
 /** One post the planner suggests; picture is what to attach, for channels of pictures. */
 export type PlannedPost = {title: string; body: string; category: string; picture: string};
 /** The JSON list in a planner answer, even inside a ```json fence or after a preface; empty posts are dropped. */
-export function parsePlan(answer: string): PlannedPost[] {
+export function parsePlan(reply: string): PlannedPost[] {
+  const answer = reply.replace(/<think>[\s\S]*?<\/think>/g, '');
   const start = answer.indexOf('['), end = answer.lastIndexOf(']');
   if (start < 0 || end <= start) throw new AiError('plan');
   let raw: unknown;
   try {raw = JSON.parse(answer.slice(start, end + 1));} catch (e) {throw new AiError('plan', e instanceof Error ? e.message : '');}
   if (!Array.isArray(raw)) throw new AiError('plan');
-  const posts = raw.map(p => ({title: String(p?.title ?? ''), body: String(p?.body ?? ''), category: String(p?.category ?? ''), picture: String(p?.picture ?? '')})).filter(p => p.body.trim() || p.picture.trim());
+  const posts = raw.map(p => ({title: String(p?.title ?? ''), body: tidy(String(p?.body ?? '')), category: String(p?.category ?? ''), picture: String(p?.picture ?? '')})).filter(p => p.body.trim() || p.picture.trim());
   if (!posts.length) throw new AiError('plan');
   return posts;
 }
