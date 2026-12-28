@@ -62,7 +62,7 @@
 .write-option{display:flex;align-items:center;gap:14px;width:100%;min-height:78px;padding:14px;border-radius:20px;text-align:start;background:var(--press)}
 .write-option>span:nth-child(2){flex:1;min-width:0}.write-option strong{display:block;font-size:17px}.write-option small{display:block;margin-top:3px;font-size:14px;line-height:1.4;color:var(--text-2)}
 .write-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:var(--card);color:var(--accent);flex-shrink:0}
-.write-option.accent{background:linear-gradient(135deg,#7650d8,#5f3fbd);color:#fff}.write-option.accent small{color:#ffffffe0}.write-option.accent .write-icon{background:#ffffff2e;color:#fff}
+.write-option.accent{background:#6f4bce;color:#fff}.write-option.accent small{color:#ffffffe0}.write-option.accent .write-icon{background:#ffffff2e;color:#fff}
 
 /* More */
 .more-page{display:flex;flex-direction:column;gap:10px}
@@ -78,7 +78,7 @@
 .look-tile{position:relative;display:flex;align-items:center;gap:11px;min-height:62px;min-width:0;padding:9px 11px;border-radius:18px;background:var(--card);border:2px solid var(--card-line);font-size:15px;font-weight:600;text-align:start;overflow-wrap:anywhere}
 .look-tile.selected{border-color:var(--accent)}.look-check{margin-inline-start:auto;color:var(--accent)}
 .look-art{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;flex-shrink:0;color:#5b4a86;background:#eeeaf8}
-.look-art.glass{color:#fff;background:linear-gradient(135deg,#ff9ac8,#8c6bff 50%,#3cc4e8);box-shadow:inset 0 1px 1px #ffffffb0,inset 0 -1px 1px #ffffff59}
+.look-art.glass{color:#fff;background:#8d86a0;box-shadow:inset 0 1px 1px #ffffffb0,inset 0 -1px 1px #ffffff59}
 .look-art.light{color:#a86400;background:#ffefc9}.look-art.dark{color:#d6c9ff;background:#2a2440}
 
 /* The desktop's panels, resized for one column and a thumb */
@@ -128,33 +128,29 @@
 .phone-shell:has(.assistant-input textarea:focus) .assistant-input{bottom:0}
 
 /* ---- Liquid glass: any screen size, light or dark ----
-   Cards are only see-through: the wash behind them is already soft, so blurring it would cost battery and change nothing.
+   The page behind is one plain neutral, on purpose: no colour wash. Cards are only see-through, as blurring a plain colour changes nothing.
    Real blur is kept for what floats over moving content: bars, sheets, dialogs, menus. */
-[data-look=glass]{--glass:light-dark(#ffffff70,#ffffff12);--glass-edge:light-dark(#ffffffd9,#ffffff2e);--glass-float:light-dark(#fbf8ffb8,#1d1730b8);
+[data-look=glass]{--glass:light-dark(#ffffffb8,#ffffff12);--glass-edge:light-dark(#ffffff,#ffffff21);--glass-float:light-dark(#fafafcb8,#1c1c20b8);
   --glass-shine:inset 0 1px 0 light-dark(#fff,#ffffff4d),inset 1px 0 0 light-dark(#ffffff99,#ffffff1a),inset 0 -1px 0 light-dark(#ffffff73,#ffffff14);
-  --card:var(--glass);--card-line:var(--glass-edge);--press:light-dark(#ffffff8c,#ffffff1c);--surface:var(--glass);--surface-2:light-dark(#ffffff59,#ffffff0f);--surface-3:light-dark(#ffffff8c,#ffffff1f);--line:light-dark(#7a5bb52b,#ffffff1f);--border:var(--line);--accent-soft:light-dark(#7c56db29,#a68bff38);--ink-mix:55%;--text-2:light-dark(#4d4560,#d3cbe2);--text-3:light-dark(#5a526d,#c0b7d1);background:light-dark(#e9e2fb,#0d0a1a)}
-[data-look=glass] body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
-  radial-gradient(75% 50% at 8% 4%,light-dark(#ffc4dd,#7a2a68) 0,transparent 100%),
-  radial-gradient(80% 50% at 100% 26%,light-dark(#b3d8ff,#1d4c8f) 0,transparent 100%),
-  radial-gradient(85% 50% at 0 66%,light-dark(#cdbbff,#4a2f9c) 0,transparent 100%),
-  radial-gradient(80% 45% at 95% 100%,light-dark(#b5f0e4,#14605f) 0,transparent 100%),light-dark(#efe9fd,#110c20)}
-[data-look=glass] :is(.panel,.stat-card,.more-group,.look-tile,.phone-search,.channel-chip,.tg,.login-card){background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-shine),0 8px 26px light-dark(#4b2f8a14,#0003)}
+  --card:var(--glass);--card-line:var(--glass-edge);--press:light-dark(#76738014,#ffffff1c);--surface:var(--glass);--surface-2:light-dark(#7673800f,#ffffff0d);--surface-3:light-dark(#7673801f,#ffffff1c);--line:light-dark(#1f1a2e1a,#ffffff1a);--border:var(--line);--accent-soft:light-dark(#7c56db29,#a68bff38);--ink-mix:55%;--text-2:light-dark(#4d4560,#d3cbe2);--text-3:light-dark(#5a526d,#c0b7d1);background:light-dark(#ecebf0,#0c0c0f)}
+[data-look=glass] body{background:none}
+[data-look=glass] :is(.panel,.stat-card,.more-group,.look-tile,.phone-search,.channel-chip,.tg,.login-card){background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-shine),0 8px 26px light-dark(#1a18220f,#0003)}
 [data-look=glass] .look-tile.selected{border-color:var(--accent)}
 [data-look=glass] :is(.phone-tabs,.sheet,.modal,.sidebar,.topbar,.toast,.notification-popover,.language-menu,.tg-info,.assistant-input){background:var(--glass-float);border-color:var(--glass-edge);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
-[data-look=glass] :is(.sheet,.modal){--glass-float:light-dark(#faf7ffde,#1c162ed9);box-shadow:var(--glass-shine)}
-[data-look=glass] .phone-tabs{--glass-float:light-dark(#fcfaffc7,#251d3cc7);box-shadow:var(--glass-shine),0 12px 34px light-dark(#4b2f8a38,#0008)}
-[data-look=glass] .tab-lens{background:light-dark(#ffffffa6,#ffffff24);box-shadow:var(--glass-shine),0 2px 10px light-dark(#5b3da824,#0004)}
+[data-look=glass] :is(.sheet,.modal){--glass-float:light-dark(#f7f7fae0,#1a1a1ee0);box-shadow:var(--glass-shine)}
+[data-look=glass] .phone-tabs{--glass-float:light-dark(#ffffffd1,#26262bd1);box-shadow:var(--glass-shine),0 12px 34px light-dark(#1a182229,#0008)}
+[data-look=glass] .tab-lens{background:light-dark(#7673801f,#ffffff21);box-shadow:var(--glass-shine),0 2px 10px light-dark(#0000,#0004)}
 [data-look=glass] .phone-top-row{background:none}
 [data-look=glass] .phone-top-row::before{content:'';position:absolute;inset:0 0 -18px;z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
 /* Small coloured tiles carry meaning (which channel, which number), so they keep their colour */
 [data-look=glass] :is(.stat-icon,.channel-avatar,.positive,.pill){background:color-mix(in srgb,currentColor 17%,transparent)}
 [data-look=glass] .post-thumb{--glass:initial}
-[data-look=glass] .segments{background:light-dark(#ffffff59,#ffffff14);box-shadow:inset 0 1px 3px light-dark(#4b2f8a1f,#0005)}
+[data-look=glass] .segments{background:light-dark(#7673801f,#ffffff14);box-shadow:inset 0 1px 3px light-dark(#0000000d,#0005)}
 [data-look=glass] .segments button.selected{background:light-dark(#ffffffd9,#ffffff30);box-shadow:var(--glass-shine),0 2px 8px #0000001a}
 [data-look=glass] .button:not(.primary){background:var(--press);border-color:var(--glass-edge);box-shadow:var(--glass-shine)}
 [data-look=glass] .tg-wall{background:none}
-[data-look=glass] select option{background:light-dark(#fff,#1d1730)}
-@media(prefers-reduced-transparency:reduce){[data-look=glass]{--glass:light-dark(#fbf9ff,#1e1830);--glass-float:light-dark(#fbf9ff,#1e1830)}[data-look=glass] :is(.sheet,.modal,.phone-tabs){--glass-float:light-dark(#fbf9ff,#1e1830)}}
+[data-look=glass] select option{background:light-dark(#fff,#1c1c20)}
+@media(prefers-reduced-transparency:reduce){[data-look=glass]{--glass:light-dark(#fff,#1c1c20);--glass-float:light-dark(#fff,#1c1c20)}[data-look=glass] :is(.sheet,.modal,.phone-tabs){--glass-float:light-dark(#fff,#1c1c20)}}
 
 /* Details of single screens on a phone */
 @media(max-width:760px),(max-height:500px) and (pointer:coarse){
