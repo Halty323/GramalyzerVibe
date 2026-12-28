@@ -142,7 +142,7 @@
 [data-look=glass] .look-tile.selected{border-color:var(--accent)}
 [data-look=glass] :is(.phone-tabs,.sheet,.modal,.sidebar,.topbar,.toast,.notification-popover,.language-menu,.tg-info,.assistant-input){background:var(--glass-float);border-color:var(--glass-edge);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
 [data-look=glass] :is(.sheet,.modal){--glass-float:light-dark(#faf7ffde,#1c162ed9);box-shadow:var(--glass-shine)}
-[data-look=glass] .phone-tabs{--glass-float:light-dark(#ffffff80,#2a224080);box-shadow:var(--glass-shine),0 12px 34px light-dark(#4b2f8a38,#0008)}
+[data-look=glass] .phone-tabs{--glass-float:light-dark(#fcfaffc7,#251d3cc7);box-shadow:var(--glass-shine),0 12px 34px light-dark(#4b2f8a38,#0008)}
 [data-look=glass] .tab-lens{background:light-dark(#ffffffa6,#ffffff24);box-shadow:var(--glass-shine),0 2px 10px light-dark(#5b3da824,#0004)}
 [data-look=glass] .phone-top-row{background:none}
 [data-look=glass] .phone-top-row::before{content:'';position:absolute;inset:0 0 -18px;z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
@@ -194,7 +194,8 @@
 [data-look=glass] ::placeholder{color:var(--text-2);opacity:.9}
 [data-look=glass][data-theme=dark] .post-thumb:not(.loaded){background:color-mix(in srgb,currentColor 22%,transparent)}
 @media(max-width:760px),(max-height:500px) and (pointer:coarse){
-  .phone-page .assistant-bar:not(:has(button)){display:none}
+  .phone-page .assistant-bar:not(:has(button)),.phone-page .assistant-bar>span{display:none}.phone-page .assistant-bar{justify-content:flex-end;padding-block:2px}
+  .phone-page .bubble.assistant{height:auto;min-height:0;margin-inline:0}
   .phone-page .assistant-log,.phone-page .assistant-hello{min-width:0;max-width:100%}
   .phone-page .assistant-hello{width:100%}.assistant-suggestions .chip{white-space:normal;max-width:100%;text-align:start}
   .phone-page .bubble{min-width:0;overflow-wrap:anywhere}
