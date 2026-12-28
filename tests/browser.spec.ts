@@ -46,14 +46,58 @@ test('channel filtering, search, export, and keyboard dialog controls work', asy
   await page.getByRole('button', {name: 'New post', exact: true}).click(); await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible(); expect(errors).toEqual([]);
 });
-test('mobile navigation and pages fit the viewport', async ({page}) => {
+test('a phone gets tabs, a Write button and a Back button that steps through the screens', async ({page}) => {
+  const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({width: 360, height: 780}); await page.goto('/');
+  const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const tabs = page.getByRole('navigation', {name: 'Main navigation'}); const title = page.locator('.phone-top h1');
+  await expect(title).toHaveText('Home'); await fits();
+  await page.getByRole('button', {name: 'All channels'}).click();
+  await page.getByRole('dialog', {name: 'Choose a channel'}).getByRole('button', {name: /The Tech Edit/}).click();
+  await expect(page.locator('.stat-value').first()).toHaveText('18,460');
+
+  await tabs.getByRole('button', {name: 'Posts'}).click();
+  await expect(page.locator('.schedule-row').first()).toBeVisible(); await fits();
+  await page.getByRole('tab', {name: 'Published'}).click();
+  await expect(page.locator('.post-table tbody tr').first()).toBeVisible(); await fits();
+  await page.goBack(); await expect(title).toHaveText('Home');
+
+  // Write opens a choice; Back closes the editor and stays on the screen
+  await tabs.getByRole('button', {name: 'Write'}).click();
+  await page.getByRole('button', {name: /Blank post/}).click();
+  await page.getByRole('textbox', {name: 'Message'}).fill('Hello from a phone');
+  await expect(page.getByRole('button', {name: 'Save draft'})).toBeInViewport({ratio: 1});
+  await page.goBack(); await expect(page.getByRole('dialog')).toHaveCount(0); await expect(title).toHaveText('Home');
+
+  for (const name of ['AI assistant', 'Watchlist', 'Channels', 'Bot settings', 'Channel viewer']) {
+    await tabs.getByRole('button', {name: 'More'}).click();
+    await page.locator('.more-row', {hasText: name}).click();
+    await expect(title).toHaveText(name); await fits();
+  }
+  await page.locator('.tg-chat').first().click(); await expect(page.locator('.tg-back')).toBeVisible();
+  await page.goBack(); await expect(title).toBeVisible();
+  await page.goBack(); await expect(title).toHaveText('More');
+  await page.goBack(); await expect(title).toHaveText('Home');
+  expect(errors).toEqual([]);
+});
+test('on a phone, an AI answer is one tap from Send and one more from the editor', async ({page}) => {
+  await page.route('https://ai.example.test/**', route => route.fulfill({contentType: 'text/event-stream', headers: {'access-control-allow-origin': '*'}, body: `data: ${JSON.stringify({choices: [{delta: {content: 'Three good fonts\n\nInter, Literata, Space Grotesk.'}}]})}\n\ndata: [DONE]\n\n`}));
+  await page.addInitScript(() => localStorage.setItem('gramalyzer.ai', JSON.stringify({provider: 'custom', baseUrl: 'https://ai.example.test/v1', apiKey: 'k', model: 'm', visionModel: '', voice: '', contentLang: ''})));
+  await page.setViewportSize({width: 360, height: 780}); await page.goto('/');
+  await page.getByRole('button', {name: 'Write'}).click(); await page.getByRole('button', {name: /Write with AI/}).click();
+  await page.locator('.assistant-input textarea').fill('A post about fonts');
+  await page.locator('.assistant-input button').click(); // the tab bar must not slide back in and take the tap
+  await page.getByRole('button', {name: 'Open as a post'}).click();
+  await expect(page.getByRole('textbox', {name: 'Post title'})).toHaveValue('Three good fonts');
+});
+test('Liquid glass can be picked, works with light and dark, and stays after a reload', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844}); await page.goto('/');
-  await expect(page.getByRole('heading', {name: 'Your channels, in focus.'})).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByRole('button', {name: 'Open navigation'}).click();
-  await page.locator('nav').getByRole('button', {name: 'Channels'}).click();
-  await expect(page.getByRole('heading', {name: 'One home for every channel.'})).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('navigation', {name: 'Main navigation'}).getByRole('button', {name: 'More'}).click();
+  await page.getByRole('button', {name: 'Liquid glass'}).click(); await page.getByRole('button', {name: 'Dark', exact: true}).click();
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-look', 'glass'); await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-look', 'glass'); await expect(html).toHaveAttribute('data-theme', 'dark');
 });
 test('the viewer reads own and public channels like a Telegram chat', async ({page}) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
@@ -252,7 +296,6 @@ test('albums show every picture in Telegram’s layout, and pictures open full s
 
   // on a phone: swipe through the album
   await page.setViewportSize({width: 390, height: 844});
-  await page.getByRole('button', {name: 'Close channel info'}).click();
   await tiles.nth(0).click();
   await expect(viewer.locator('.lightbox-count')).toHaveText('1 of 3');
   const stage = (await viewer.locator('.lightbox-stage').boundingBox())!;
@@ -299,6 +342,7 @@ test('insights show how fast posts get views and flag the one that lags', async 
   // the newest sample post past its first hour lags (a newer one may still be under an hour old)
   await expect(speed.locator('.speed-status', {hasText: 'Behind'})).toHaveCount(1);
   await page.setViewportSize({width: 390, height: 844});
+  await page.getByRole('tab', {name: 'Growth'}).click();
   await expect(speed.locator('.speed-row').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(errors).toEqual([]);
@@ -333,6 +377,7 @@ test('insights compare the channel with the watchlist and check how findable it 
   await page.getByRole('button', {name: 'Close dialog'}).click();
 
   await page.setViewportSize({width: 390, height: 844});
+  await page.getByRole('tab', {name: 'Search'}).click();
   await expect(search.locator('.sc-score')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(errors).toEqual([]);
@@ -506,6 +551,7 @@ test('a subscriber goal shows its pace, and the posting streak follows the posts
   await page.locator('nav').getByRole('button', {name: 'Insights'}).click();
   await expect(page.getByRole('region', {name: 'Your goal and posting streak'}).locator('.goal-state')).toBeVisible();
   await page.setViewportSize({width: 390, height: 844});
+  await page.getByRole('tab', {name: 'Growth'}).click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   if (process.env.SHOTS) {await page.waitForTimeout(800); await page.getByRole('region', {name: 'Your goal and posting streak'}).screenshot({path: `${process.env.SHOTS}/goal-phone.png`});}
   await page.request.delete('/api/channels/design/goal');

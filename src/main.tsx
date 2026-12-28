@@ -8,6 +8,7 @@ import App from './App';
 import { detectLang, I18nProvider, loadLang } from './i18n';
 import { isApp, routeExternalLinks, watchSystemBars } from './platform';
 import './styles.css';
+import './phone.css';
 if (isApp) {document.documentElement.classList.add('is-app'); routeExternalLinks(); watchSystemBars();}
 // load the visitor's language before the first render, so the page doesn't flash English first
 const lang = detectLang();

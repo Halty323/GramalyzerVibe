@@ -6,6 +6,7 @@ import { CrossPromoSection } from './CrossPromo';
 import { GapsSection } from './Gaps';
 import { GoalSection } from './Goals';
 import { GrowthSection } from './Growth';
+import { Segments, useIsPhone } from './Phone';
 import { SearchCheckSection } from './SearchCheck';
 import { ViewSpeedSection } from './ViewSpeed';
 import { isKey, useI18n, type I18n } from './i18n';
@@ -39,6 +40,10 @@ export function InsightsPage({channel, showingFirst, fetchInsights, onPlan, onGa
   const {t, tn, rich} = i18n;
   const [data, setData] = useState<ChannelInsights | null>(null);
   const [error, setError] = useState<unknown>(null);
+  // One long page on the desktop; on a phone, four short ones.
+  const phone = useIsPhone();
+  const [part, setPart] = useState<'times' | 'growth' | 'content' | 'search'>('times');
+  const shows = (p: typeof part) => !phone || part === p;
   useEffect(() => {
     let live = true;
     setData(null); setError(null);
@@ -58,7 +63,8 @@ export function InsightsPage({channel, showingFirst, fetchInsights, onPlan, onGa
   const blocks = data.bestTimes.some(s => s.span > 1);
   return <>
     {scope}
-    <div className="ins-grid">
+    {phone && <Segments label={t('ph.stats')} value={part} onChange={setPart} options={[{id: 'times', label: t('ph.part_times')}, {id: 'growth', label: t('ph.part_growth')}, {id: 'content', label: t('ph.part_content')}, {id: 'search', label: t('ph.part_search')}]}/>}
+    {shows('times') && <div className="ins-grid">
       <section className="panel ins-times">
         <div className="panel-heading"><div><div className="mini-eyebrow"><Clock3 size={13}/>{t('ins.when')}</div><h2>{t('ins.best_times')} <span className="subtle-badge">{data.timezone}</span></h2><p>{t('ins.best_times_text')}{blocks && <> {t('ins.blocks', {n: i18n.num(Math.max(0, 100 - data.counts.eligible))})}</>}</p></div></div>
         <ol className="ins-slots">{data.bestTimes.map((s, i) => <li key={`${s.day}-${s.hour}`}><span className="ins-rank">{i + 1}</span><span><strong>{dayName(s.day)}</strong> {slotRange(s)}</span><span className="ins-lift">{lift(s.lift, i18n)}</span><small>{tn('ins.nearby', s.support)}</small></li>)}</ol>
@@ -68,15 +74,15 @@ export function InsightsPage({channel, showingFirst, fetchInsights, onPlan, onGa
         <div className="panel-heading"><div><div className="mini-eyebrow"><CalendarDays size={13}/>{t('ins.coming')}</div><h2>{t('ins.next_slots')}</h2><p>{t('ins.next_slots_text')}</p></div></div>
         <ul className="ins-suggestions">{data.suggestions.slice(0, 4).map(s => <li key={s.at}><span><strong>{when(s.at)}</strong><small>{t('ins.your_time', {lift: lift(s.lift, i18n)})}</small></span><button className="button" onClick={() => onPlan(s.at)}>{t('ins.plan')}</button></li>)}</ul>
       </section>
-    </div>
-    <GoalSection channel={channel}/><ViewSpeedSection channel={channel} views={data.views}/><GapsSection channel={channel} onAi={onGapsAi}/><SearchCheckSection channel={channel} onAi={onSearchAi}/>
-    <GrowthSection channel={channel}/>
-    <CrossPromoSection channel={channel}/>
-    <section className="panel ins-heat">
+    </div>}
+    {shows('growth') && <><GoalSection channel={channel}/><ViewSpeedSection channel={channel} views={data.views}/></>}
+    {shows('search') && <><GapsSection channel={channel} onAi={onGapsAi}/><SearchCheckSection channel={channel} onAi={onSearchAi}/></>}
+    {shows('growth') && <><GrowthSection channel={channel}/><CrossPromoSection channel={channel}/></>}
+    {shows('times') && <section className="panel ins-heat">
       <div className="panel-heading"><div><h2>{t('ins.heatmap')} <span className="subtle-badge">{tn('ins.posts', data.counts.eligible)}</span></h2><p>{t('ins.heatmap_text')}</p></div></div>
       <div className="ins-heat-scroll"><table className="ins-heatmap" aria-label={t('ins.heatmap_aria')}><thead><tr><th/>{Array.from({length: 24}, (_, h) => <th key={h} scope="col">{h % 3 === 0 && <span>{String(h).padStart(2, '0')}</span>}</th>)}</tr></thead><tbody>{DAYS.map((d, di) => <tr key={d} style={{'--row': di} as CSSProperties}><th scope="row" dir="auto">{dayShort(d)}</th>{data.heatmap.lift[di].map((v, h) => <td key={h} title={`${dayName(d)} ${hourRange(h)}: ${lift(v, i18n)} · ${tn('ins.posts', data.heatmap.posts[di][h])}`} style={{opacity: 0.12 + 0.88 * Math.max(0, Math.min(1, (v - 0.5) / (maxCell - 0.5)))}}/>)}</tr>)}</tbody></table></div>
-    </section>
-    <div className="ins-grid">
+    </section>}
+    {shows('content') && <div className="ins-grid">
       <section className="panel ins-content">
         <div className="panel-heading"><div><div className="mini-eyebrow"><TrendingUp size={13}/>{t('ins.what')}</div><h2>{t('ins.resonates')}</h2><p>{t('ins.resonates_text')}</p></div></div>
         <Groups title={t('ins.format')} groups={data.content.kinds} label={k => label(i18n, 'kind', k)}/>
@@ -90,7 +96,7 @@ export function InsightsPage({channel, showingFirst, fetchInsights, onPlan, onGa
         <div className="panel-heading"><div><div className="mini-eyebrow"><ChartNoAxesCombined size={13}/>{t('ins.top')}</div><h2>{t('ins.strongest')}</h2><p>{data.metricFormula ? t('ins.ranked_by', {formula: data.metricFormula}) : t('ins.ranked')}</p></div></div>
         <ul className="ins-posts">{data.topPosts.slice(0, 5).map(p => <li key={p.messageId}><span><strong>{p.preview || (isKey(`kind.${p.kind}`) ? label(i18n, 'kind', p.kind) : t('ins.post'))}</strong><small>{i18n.date(p.postedAt, {day: 'numeric', month: 'short'})} · {p.views !== null && p.views !== undefined ? `${tn('view.views', p.views)} · ` : ''}{tn('ins.reactions', p.reactions)}{p.comments ? ` · ${tn('ins.comments', p.comments)}` : ''}</small></span>{p.url && <a className="icon-button" href={p.url} target="_blank" rel="noreferrer" aria-label={t('ins.open_tg')}><ExternalLink size={15}/></a>}</li>)}</ul>
       </section>
-    </div>
+    </div>}
     <p className="ins-footnote">{t(`conf.${data.confidence}`)} · {data.windowDays ? tn('ins.window', data.windowDays) : t('ins.all_time')} · {t('ins.per_week', {n: i18n.num(Math.round(data.cadence.postsPerWeek * 10) / 10)})}. {t('ins.footnote_views', {formula: data.metricFormula || t('ins.reactions_and_comments')})}{data.counts.ads > 0 && <> {t('ins.ads_left_out', {n: i18n.num(data.counts.ads)})}</>}</p>
   </>;
 }
