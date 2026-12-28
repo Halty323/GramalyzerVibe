@@ -280,7 +280,8 @@ export function Assistant({channel, posts, tracked, onSetup, onDraft}: {channel:
     </div>
     <form className="assistant-input" onSubmit={e => {e.preventDefault(); void send(input);}}>
       <textarea aria-label={t('ai.chat_placeholder')} placeholder={t('ai.chat_placeholder')} rows={1} value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => {if (e.key === 'Enter' && !e.shiftKey) {e.preventDefault(); void send(input);}}}/>
-      <button className="button primary" aria-label={t('ai.chat_send')} disabled={!input.trim() || ai.running}><ArrowUp size={17}/></button>
+      {/* Keeps the message box focused: on a phone, leaving it brings the tab bar back and moves this button from under the finger. */}
+      <button className="button primary" aria-label={t('ai.chat_send')} onMouseDown={e => e.preventDefault()} disabled={!input.trim() || ai.running}><ArrowUp size={17}/></button>
     </form>
   </section>;
 }

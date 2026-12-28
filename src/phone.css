@@ -1,0 +1,202 @@
+/* The phone layout (Phone.tsx) and the Liquid glass look. styles.css holds the desktop design; on phones its small
+   text sizes are swapped here for readable ones: every size below 16px there is written as var(--tN, Npx). */
+@media(max-width:760px),(max-height:500px) and (pointer:coarse){
+  :root{--t6:9px;--t7:10px;--t8:13px;--t9:13px;--t10:13px;--t11:14px;--t12:15px;--t13:15px;--t14:16px;--t15:16px;--ink-mix:42%;--text-3:var(--text-2);--gap:16px;--tabs:66px;--tabs-space:calc(var(--tabs) + 14px + max(8px,var(--safe-bottom)))}
+  html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(70px + var(--safe-top))}
+  .is-app body::before{display:none}
+  input,select,textarea{font-size:16px!important}
+}
+:root{--card:light-dark(#fff,#1a181f);--card-line:light-dark(#eae6f1,#312d39);--press:light-dark(#f2eefa,#282432)}
+
+/* Shell: channel switcher on top, screen, tab bar */
+.phone-shell{min-height:100dvh;padding-bottom:var(--tabs-space);overflow-x:clip}
+.phone-top{display:contents}
+.phone-top-row{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:calc(60px + var(--safe-top));padding:calc(8px + var(--safe-top)) var(--gap) 8px;background:light-dark(#f8f9fcf2,#0f0d13f2)}
+.phone-top h1{padding:6px var(--gap) 14px;font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.8px;overflow-wrap:anywhere}
+.channel-chip{display:inline-flex;align-items:center;gap:9px;min-height:44px;max-width:100%;min-width:0;padding:6px 13px 6px 8px;border-radius:22px;background:var(--card);border:1px solid var(--card-line);font-size:15px;font-weight:600}
+[dir=rtl] .channel-chip{padding:6px 8px 6px 13px}
+.channel-chip.compact{padding-inline:8px;flex-shrink:0}
+.channel-chip .chip-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.channel-chip .channel-avatar.small{width:30px;height:30px;border-radius:50%;font-size:12px}
+.chip-all{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);flex-shrink:0}.chip-all.big{width:44px;height:44px}
+.phone-back{display:inline-flex;align-items:center;gap:3px;min-height:44px;padding-inline-end:12px;margin-inline-start:-7px;color:var(--accent);font-size:16px;font-weight:600}
+[dir=rtl] .flip-rtl{transform:scaleX(-1)}
+.phone-page{display:flex;flex-direction:column;gap:14px;padding:0 var(--gap) 20px;animation:fade .18s}
+.phone-page>*{margin-block:0!important;min-width:0}
+
+.phone-tabs{position:fixed;z-index:25;inset-inline:12px;bottom:max(8px,var(--safe-bottom));height:var(--tabs);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0 4px;border-radius:26px;background:var(--card);border:1px solid var(--card-line);box-shadow:0 10px 32px light-dark(#2b17502b,#0009)}
+.phone-tabs>button{position:relative;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;font-size:12px;font-weight:600;color:light-dark(#6a6377,#b1a9bf);transition:color .2s}
+.phone-tabs>button>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 1px}
+.phone-tabs .tab-item.active{color:light-dark(#6a46c5,#c3b0ff)}
+.phone-tabs>button:active{scale:.94}
+.tab-lens{position:absolute;inset-block:6px;width:calc((100% - 8px)/5 - 4px);inset-inline-start:calc(6px + (100% - 8px)/5*var(--at));border-radius:20px;background:var(--accent-soft);transition:inset-inline-start .38s cubic-bezier(.3,1.35,.5,1)}
+.tab-icon{position:relative;display:grid}
+.tab-badge{position:absolute;top:-5px;inset-inline-start:15px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent-fill);color:#fff;font-size:11px;line-height:18px;font-weight:700}
+.tab-write>span:first-child{display:grid;place-items:center;width:46px;height:34px;border-radius:17px;background:var(--accent-fill);color:#fff;box-shadow:0 4px 12px #7c56db59}
+/* The keyboard needs the room more than the tabs do */
+.phone-shell:has(.phone-page :is(textarea,input:not([type=checkbox])):focus) .phone-tabs{display:none}
+
+.segments{display:flex;gap:4px;padding:4px;border-radius:16px;background:light-dark(#eeebf5,#211e28)}
+.segments button{flex:1 1 auto;min-width:0;min-height:42px;padding:4px 6px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;font-size:14px;font-weight:600;color:light-dark(#655e72,#b5adc3);overflow-wrap:anywhere;line-height:1.15}
+.segments button.selected{background:light-dark(#fff,#3a3447);color:light-dark(#2c2538,#fff);box-shadow:0 1px 4px #0000001f}
+.segments button span{font-size:13px;opacity:.75}
+.phone-search{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 15px;border-radius:16px;background:var(--card);border:1px solid var(--card-line);color:var(--text-2)}
+.phone-search input{flex:1;min-width:0;height:46px;border:0;background:none;color:var(--text);outline:0}.phone-search:focus-within{border-color:var(--accent)}
+.phone-action{width:100%}
+
+/* Bottom sheets */
+.sheet-backdrop{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;background:light-dark(#1f123866,#000000a3);animation:fade .2s}
+.sheet{width:100%;max-height:calc(100dvh - var(--safe-top) - 24px);display:flex;flex-direction:column;background:var(--card);border-radius:26px 26px 0 0;animation:sheet-up .32s cubic-bezier(.2,.9,.3,1);padding-bottom:max(14px,var(--safe-bottom))}
+@keyframes sheet-up{from{transform:translateY(100%)}}
+.sheet-grab{display:grid;place-items:center;height:26px;touch-action:none;flex-shrink:0}.sheet-grab span{width:40px;height:5px;border-radius:3px;background:light-dark(#d5cfe0,#4a4356)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 var(--gap) 10px 20px;touch-action:none}.sheet-head h2{font-size:21px;letter-spacing:-.4px}
+.sheet-close{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--press);flex-shrink:0}
+.sheet-body{overflow-y:auto;overscroll-behavior:contain;padding:4px var(--gap) 10px}
+.sheet-list,.write-options{display:flex;flex-direction:column;gap:6px}
+.sheet-row{display:flex;align-items:center;gap:13px;width:100%;min-height:62px;padding:8px 12px;border-radius:16px;text-align:start}.sheet-row>span:nth-child(2){flex:1;min-width:0}
+.sheet-row strong{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}.sheet-row small{display:block;margin-top:2px;font-size:14px;color:var(--text-2)}
+.sheet-row.selected{background:var(--accent-soft)}.sheet-row>svg{color:var(--accent)}
+.sheet-row .channel-avatar.small{width:44px;height:44px;border-radius:50%;font-size:16px}
+.lang-code{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--press);font-size:13px;font-weight:700}
+.write-options{gap:10px}
+.write-option{display:flex;align-items:center;gap:14px;width:100%;min-height:78px;padding:14px;border-radius:20px;text-align:start;background:var(--press)}
+.write-option>span:nth-child(2){flex:1;min-width:0}.write-option strong{display:block;font-size:17px}.write-option small{display:block;margin-top:3px;font-size:14px;line-height:1.4;color:var(--text-2)}
+.write-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:var(--card);color:var(--accent);flex-shrink:0}
+.write-option.accent{background:linear-gradient(135deg,#7650d8,#5f3fbd);color:#fff}.write-option.accent small{color:#ffffffe0}.write-option.accent .write-icon{background:#ffffff2e;color:#fff}
+
+/* More */
+.more-page{display:flex;flex-direction:column;gap:10px}
+.more-heading{margin:10px 4px 0;font-size:14px;font-weight:600;color:var(--text-2)}.more-heading:first-child{margin-top:0}
+.more-group{border-radius:20px;background:var(--card);border:1px solid var(--card-line);overflow:hidden}
+.more-row{display:flex;align-items:center;gap:13px;width:100%;min-height:58px;padding:8px 14px;text-align:start;font-size:16px;font-weight:500}
+.more-row+.more-row{border-top:1px solid var(--card-line)}.more-row:active,.sheet-row:active{background:var(--press)}
+.more-label{flex:1;min-width:0;overflow-wrap:anywhere}.more-row small{font-size:14px;color:var(--text-2)}.more-row>svg{color:var(--text-2)}
+.more-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;color:#fff;flex-shrink:0}
+.more-icon.purple{background:#7c56db}.more-icon.blue{background:#3f7fd6}.more-icon.orange{background:#c96a2b}.more-icon.green{background:#2f8f6f}.more-icon.gray{background:#6c6679}
+.appearance{display:grid;gap:10px}.appearance-panel{margin-bottom:20px}.appearance-panel .appearance{grid-template-columns:1fr 1fr;padding:0 24px 22px}
+.look-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.look-tile{position:relative;display:flex;align-items:center;gap:11px;min-height:62px;min-width:0;padding:9px 11px;border-radius:18px;background:var(--card);border:2px solid var(--card-line);font-size:15px;font-weight:600;text-align:start;overflow-wrap:anywhere}
+.look-tile.selected{border-color:var(--accent)}.look-check{margin-inline-start:auto;color:var(--accent)}
+.look-art{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;flex-shrink:0;color:#5b4a86;background:#eeeaf8}
+.look-art.glass{color:#fff;background:linear-gradient(135deg,#ff9ac8,#8c6bff 50%,#3cc4e8);box-shadow:inset 0 1px 1px #ffffffb0,inset 0 -1px 1px #ffffff59}
+.look-art.light{color:#a86400;background:#ffefc9}.look-art.dark{color:#d6c9ff;background:#2a2440}
+
+/* The desktop's panels, resized for one column and a thumb */
+.phone-page .panel,.phone-page .stat-card{border-radius:20px}
+.phone-page .panel-heading{padding:18px 16px 12px;flex-wrap:wrap;gap:10px}
+.phone-page .panel h2{font-size:18px;line-height:1.3;letter-spacing:-.2px}
+.phone-page .panel-heading p,.phone-page .best-time>p{font-size:14px;line-height:1.45}
+.phone-shell .button{min-height:46px;border-radius:14px;font-size:15px;font-weight:600;padding:9px 16px;white-space:normal}
+.phone-shell .text-button,.phone-shell .insight-footnote{min-height:44px;font-size:15px;font-weight:600}
+.phone-shell .icon-button{width:44px;height:44px}
+.phone-page .stats-grid{gap:10px}.phone-page .stat-card{padding:15px;min-width:0}.phone-page .stat-value{font-size:28px}.phone-page .stat-foot{font-size:13px;line-height:1.35}
+.phone-page .stat-top{font-size:14px}.phone-page .overview-middle{gap:14px;margin:0}
+.phone-page .post-table tr{padding:14px 6px 14px 14px}.phone-page .post-table .post-title-button strong{font-size:16px}
+.phone-page .toggle,.modal .toggle{width:52px;height:31px;border-radius:16px;padding:4px}.phone-page .toggle span,.modal .toggle span{width:23px;height:23px}
+.phone-page .toggle.on span,.modal .toggle.on span{transform:translateX(21px)}[dir=rtl] :is(.phone-page,.modal) .toggle.on span{transform:translateX(-21px)}
+
+/* Queue: date on the side, title and text, then two big buttons */
+.phone-page .schedule-list{padding:0 14px}
+.phone-page .schedule-row{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px 12px;padding:16px 0;align-items:start}
+.phone-page .schedule-content{min-width:0;grid-column:2/-1}.phone-page .schedule-content>button{font-size:16px;line-height:1.35;text-align:start;min-height:32px}.phone-page .schedule-content>p{max-width:none;font-size:14px;line-height:1.45}
+.phone-page .schedule-row>.pill{display:none}
+.phone-page .schedule-row>.small-button{grid-column:2;margin:0;min-height:44px}
+.phone-page .schedule-row>.delete-confirm{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:15px}.phone-page .delete-confirm button{min-height:44px;min-width:60px;font-size:15px}
+
+/* Every dialog is a tall sheet; the post editor keeps Save on screen */
+@media(max-width:760px),(max-height:500px) and (pointer:coarse){
+  .modal-backdrop,.is-app .modal-backdrop{padding:calc(12px + var(--safe-top)) 0 0;align-items:flex-end;backdrop-filter:none}
+  .modal{width:100%;max-height:100%;border-radius:26px 26px 0 0;padding:20px 16px max(18px,var(--safe-bottom));animation:sheet-up .32s cubic-bezier(.2,.9,.3,1)}
+  .modal:has(.post-form){height:100%}
+  .modal h2{font-size:21px;line-height:1.25;padding-inline-end:50px;min-height:36px;display:flex;align-items:center}
+  .modal .modal-symbol,.modal:has(.post-form)>p{display:none}
+  .modal .modal-close{width:44px;height:44px;top:14px;inset-inline-end:12px;border-radius:50%;background:var(--press);z-index:3}
+  .modal label{font-size:15px}
+  .modal .post-form :is(input:not([type=checkbox]),select,textarea){min-height:48px;border-radius:14px}.modal .post-form textarea{min-height:170px;line-height:1.5}
+  .modal .button{min-height:46px;border-radius:14px;font-size:15px}
+  .phone-shell .toast{bottom:calc(var(--tabs-space) + 6px);font-size:15px;border-radius:16px}
+}
+
+/* Channel viewer: the chat list, then one chat on the whole screen */
+.phone-page.phone-viewer{padding:0;gap:0}
+.phone-viewer .tg{height:calc(100dvh - 116px - var(--safe-top) - var(--tabs-space));min-height:300px;border-radius:0;border-width:1px 0;box-shadow:none}
+.chat-open .phone-top-row,.chat-open .phone-top h1{display:none}
+.chat-open .phone-viewer .tg{height:calc(100dvh - var(--tabs-space));padding-top:var(--safe-top);border:0}
+/* Assistant: the conversation scrolls with the page, the message box stays above the tabs */
+.phone-page .panel.assistant{min-height:calc(100dvh - 130px - var(--safe-top) - var(--tabs-space));margin-inline:0}
+.phone-page .assistant-input{bottom:var(--tabs-space);padding:10px 12px;border-radius:0 0 20px 20px}
+.phone-shell:has(.assistant-input textarea:focus) .assistant-input{bottom:0}
+
+/* ---- Liquid glass: any screen size, light or dark ----
+   Cards are only see-through: the wash behind them is already soft, so blurring it would cost battery and change nothing.
+   Real blur is kept for what floats over moving content: bars, sheets, dialogs, menus. */
+[data-look=glass]{--glass:light-dark(#ffffff70,#ffffff12);--glass-edge:light-dark(#ffffffd9,#ffffff2e);--glass-float:light-dark(#fbf8ffb8,#1d1730b8);
+  --glass-shine:inset 0 1px 0 light-dark(#fff,#ffffff4d),inset 1px 0 0 light-dark(#ffffff99,#ffffff1a),inset 0 -1px 0 light-dark(#ffffff73,#ffffff14);
+  --card:var(--glass);--card-line:var(--glass-edge);--press:light-dark(#ffffff8c,#ffffff1c);--surface:var(--glass);--surface-2:light-dark(#ffffff59,#ffffff0f);--surface-3:light-dark(#ffffff8c,#ffffff1f);--line:light-dark(#7a5bb52b,#ffffff1f);--border:var(--line);--accent-soft:light-dark(#7c56db29,#a68bff38);--ink-mix:55%;--text-2:light-dark(#4d4560,#d3cbe2);--text-3:light-dark(#5a526d,#c0b7d1);background:light-dark(#e9e2fb,#0d0a1a)}
+[data-look=glass] body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(75% 50% at 8% 4%,light-dark(#ffc4dd,#7a2a68) 0,transparent 100%),
+  radial-gradient(80% 50% at 100% 26%,light-dark(#b3d8ff,#1d4c8f) 0,transparent 100%),
+  radial-gradient(85% 50% at 0 66%,light-dark(#cdbbff,#4a2f9c) 0,transparent 100%),
+  radial-gradient(80% 45% at 95% 100%,light-dark(#b5f0e4,#14605f) 0,transparent 100%),light-dark(#efe9fd,#110c20)}
+[data-look=glass] :is(.panel,.stat-card,.more-group,.look-tile,.phone-search,.channel-chip,.tg,.login-card){background:var(--glass);border-color:var(--glass-edge);box-shadow:var(--glass-shine),0 8px 26px light-dark(#4b2f8a14,#0003)}
+[data-look=glass] .look-tile.selected{border-color:var(--accent)}
+[data-look=glass] :is(.phone-tabs,.sheet,.modal,.sidebar,.topbar,.toast,.notification-popover,.language-menu,.tg-info,.assistant-input){background:var(--glass-float);border-color:var(--glass-edge);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+[data-look=glass] :is(.sheet,.modal){--glass-float:light-dark(#faf7ffde,#1c162ed9);box-shadow:var(--glass-shine)}
+[data-look=glass] .phone-tabs{--glass-float:light-dark(#ffffff80,#2a224080);box-shadow:var(--glass-shine),0 12px 34px light-dark(#4b2f8a38,#0008)}
+[data-look=glass] .tab-lens{background:light-dark(#ffffffa6,#ffffff24);box-shadow:var(--glass-shine),0 2px 10px light-dark(#5b3da824,#0004)}
+[data-look=glass] .phone-top-row{background:none}
+[data-look=glass] .phone-top-row::before{content:'';position:absolute;inset:0 0 -18px;z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+/* Small coloured tiles carry meaning (which channel, which number), so they keep their colour */
+[data-look=glass] :is(.stat-icon,.channel-avatar,.positive,.pill){background:color-mix(in srgb,currentColor 17%,transparent)}
+[data-look=glass] .post-thumb{--glass:initial}
+[data-look=glass] .segments{background:light-dark(#ffffff59,#ffffff14);box-shadow:inset 0 1px 3px light-dark(#4b2f8a1f,#0005)}
+[data-look=glass] .segments button.selected{background:light-dark(#ffffffd9,#ffffff30);box-shadow:var(--glass-shine),0 2px 8px #0000001a}
+[data-look=glass] .button:not(.primary){background:var(--press);border-color:var(--glass-edge);box-shadow:var(--glass-shine)}
+[data-look=glass] .tg-wall{background:none}
+[data-look=glass] select option{background:light-dark(#fff,#1d1730)}
+@media(prefers-reduced-transparency:reduce){[data-look=glass]{--glass:light-dark(#fbf9ff,#1e1830);--glass-float:light-dark(#fbf9ff,#1e1830)}[data-look=glass] :is(.sheet,.modal,.phone-tabs){--glass-float:light-dark(#fbf9ff,#1e1830)}}
+
+/* Details of single screens on a phone */
+@media(max-width:760px),(max-height:500px) and (pointer:coarse){
+  .mini-eyebrow{display:none!important}
+  .phone-tabs>button>span:first-child{height:32px;align-content:center}.phone-tabs .tab-icon,.phone-tabs .tab-write>span:first-child{place-items:center}
+  .phone-page .best-time{padding:0 16px 14px}.phone-page .best-time .panel-heading{padding:18px 0 8px}.phone-page .best-time .panel-heading h2{margin-top:0;font-size:18px}.phone-page .best-time>h3{font-size:16px}
+  .phone-page :is(.plan-grid,.ins-grid,.settings-extra){margin:0;gap:14px}
+  .phone-page.phone-viewer{container-type:inline-size}
+  .phone-page .ai-body{padding-top:16px}
+  .modal .post-form{gap:16px}.modal h2{margin-top:-6px}
+  .modal .post-form>.button.primary.full-width{position:sticky;bottom:max(0px,calc(var(--safe-bottom) - 18px));z-index:2;min-height:52px;font-size:16px;box-shadow:0 8px 24px #4b2f8a59}
+  .post-form .extras-toggle{min-height:44px;font-size:15px;gap:10px}.post-form .extras-toggle input{width:22px;height:22px}
+  .copilot-chips{gap:8px}.chip{min-height:42px;font-size:14px;padding-inline:14px}
+  .phone-shell select:not(.chip-group select):not([disabled]){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23887aa3' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-inline-end:38px}
+  [dir=rtl] .phone-shell select:not(.chip-group select):not([disabled]){background-position:left 13px center}
+  .phone-page .settings-section :is(input:not([type=checkbox]),select){min-height:48px;border-radius:14px}.phone-page textarea{border-radius:14px}
+  .phone-page .settings-save{flex-direction:column;align-items:stretch}.phone-page .ai-save-buttons>.button{flex:1 1 auto}
+  .phone-page .ai-key{flex-wrap:wrap}.phone-page .ai-key input{flex:1 1 60%}
+  .phone-page .watch-sort button,.phone-page .growth-panel [role=group] button{min-height:42px}
+  .phone-page .channel-card>a{min-height:40px;display:inline-flex;align-items:center}
+  .phone-page .bottom-caption{padding:0 4px}
+  .phone-page .panel .ins-footnote{padding-inline:16px}
+  .phone-page .ins-heatmap thead th{font-size:10px;overflow:visible;white-space:nowrap}.phone-page .ins-heatmap thead th span{overflow:visible}.phone-page .ins-heatmap tbody th{font-size:11px}
+  .phone-page .audience-chart svg text{font-size:24px}
+  .phone-viewer .tg-icon{width:42px;height:42px}.phone-viewer .tg-head-tools{gap:0}.phone-viewer .tg-head-who strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.phone-viewer .tg-reaction{min-height:32px}
+  .phone-page .watch-table thead button{min-height:42px}
+  .phone-viewer .tg-folders{gap:clamp(8px,3.5vw,20px)}.phone-viewer .tg-folders button{min-width:0;padding-inline:2px}
+  .growth-panel .panel-heading,.phone-page .panel-heading>*{min-width:0;max-width:100%}.phone-page .text-button{white-space:normal;text-align:start}
+  .phone-page .sc-ideas{grid-template-columns:minmax(0,1fr)}
+  .phone-page :is(.gap-row,.sc-ideas) *{min-width:0}.phone-page bdi{overflow-wrap:anywhere}
+}
+@media(max-width:350px){
+  .phone-page .stat-icon,.look-check{display:none}
+  .look-tile{gap:9px;padding:8px;font-size:14px}.look-art{width:32px;height:32px}
+  .phone-tabs>button{font-size:11.5px;letter-spacing:-.2px}
+}
+[data-look=glass] ::placeholder{color:var(--text-2);opacity:.9}
+[data-look=glass][data-theme=dark] .post-thumb:not(.loaded){background:color-mix(in srgb,currentColor 22%,transparent)}
+@media(max-width:760px),(max-height:500px) and (pointer:coarse){
+  .phone-page .assistant-bar:not(:has(button)){display:none}
+  .phone-page .assistant-log,.phone-page .assistant-hello{min-width:0;max-width:100%}
+  .phone-page .assistant-hello{width:100%}.assistant-suggestions .chip{white-space:normal;max-width:100%;text-align:start}
+  .phone-page .bubble{min-width:0;overflow-wrap:anywhere}
+  :is(.phone-page,.modal) :is(input,select,textarea){color:var(--text)}
+}

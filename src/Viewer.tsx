@@ -4,6 +4,7 @@ import { AlignLeft, ArrowLeft, AtSign, BadgeCheck, CalendarClock, ChevronLeft, C
 import type { Channel, ChannelFeed, FeedMedia, FeedPost, Post, TrackedDetail, TrackedStats, TrackedSummary, TrackingError } from '../shared/types';
 import { api, channelPhoto, errorMessage, trackingError, usernameFrom } from './api';
 import { burst, burstFrom, ChannelAvatar, RichText, Sparkline } from './fun';
+import { useBack, useIsPhone } from './Phone';
 import { isKey, useI18n, type StringKey } from './i18n';
 
 /** What the viewer has open: one of the workspace's own channels, or any public channel by username. */
@@ -272,6 +273,7 @@ function Pictures({items, kind, onOpen}: {items: FeedMedia[]; kind: string; onOp
 
 /** Pictures full size, like Telegram's media viewer: arrows, swipes or the side buttons go through an album; Esc or a click beside the picture closes. */
 function Lightbox({items, start, post, onClose}: {items: FeedMedia[]; start: number; post: FeedPost; onClose: () => void}) {
+  useBack(useIsPhone(), onClose);
   const {t, rtl} = useI18n();
   const [index, setIndex] = useState(start);
   const dialog = useRef<HTMLDivElement>(null);

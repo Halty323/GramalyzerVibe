@@ -38,5 +38,22 @@ export function useTheme() {
       document.documentElement.animate({clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`]}, {duration: 600, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)'});
     }).catch(() => {/* the switch itself already happened */});
   }
-  return {theme, toggle};
+  return {theme, toggle, set: (next: Theme) => {if (next !== theme) toggle();}};
+}
+
+export type Look = 'classic' | 'glass';
+const LOOK = 'gramalyzer.look';
+function savedLook(): Look {try {return localStorage.getItem(LOOK) === 'glass' ? 'glass' : 'classic';} catch {return 'classic';}}
+
+/** Classic (solid cards) or Liquid Glass (see-through frosted cards over a soft colour wash); works with light and dark. index.html applies it before the first paint. */
+export function useLook() {
+  const [look, setLook] = useState<Look>(savedLook);
+  useEffect(() => {document.documentElement.dataset.look = look;}, [look]);
+  function choose(next: Look) {
+    try {localStorage.setItem(LOOK, next);} catch {/* still switch for this visit */}
+    const doc = document as Document & {startViewTransition?: (update: () => void) => unknown};
+    if (!doc.startViewTransition || reducedMotion()) {setLook(next); return;}
+    doc.startViewTransition(() => {flushSync(() => setLook(next)); document.documentElement.dataset.look = next;});
+  }
+  return {look, choose};
 }
